@@ -30,6 +30,7 @@ export function sessionsPlugin({ pool, alert }) {
   const tables = () => (ready ||= pool.query(`
     create table if not exists session_info (session_id text primary key, device text, place text);
     create table if not exists user_prefs (user_id text primary key, new_ip_alerts boolean not null default true);
+    alter table user_prefs add column if not exists guide_done boolean not null default false;
     create table if not exists login_ip (user_id text not null, ip text not null, place text, first_seen timestamptz not null default now(),
       last_seen timestamptz not null default now(), primary key (user_id, ip));`).catch((e) => { ready = null; throw e; }));
 
@@ -73,8 +74,8 @@ export function sessionsPlugin({ pool, alert }) {
       mySettings: createAuthEndpoint("/my-settings", { method: "GET", use: [sessionMiddleware] }, async (ctx) => {
         await tables().catch(() => {});
         const u = ctx.context.session.user;
-        const p = (await pool.query("select new_ip_alerts from user_prefs where user_id = $1", [u.id]).catch(() => ({ rows: [] }))).rows[0];
-        return ctx.json({ name: u.name, email: u.email, role: u.role || "editor", lang: u.lang || "cs", newIpAlerts: p ? p.new_ip_alerts : true });
+        const p = (await pool.query("select new_ip_alerts, guide_done from user_prefs where user_id = $1", [u.id]).catch(() => ({ rows: [] }))).rows[0];
+        return ctx.json({ name: u.name, email: u.email, role: u.role || "editor", lang: u.lang || "cs", newIpAlerts: p ? p.new_ip_alerts : true, guideDone: !!p?.guide_done });
       }),
       saveMySettings: createAuthEndpoint("/my-settings", { method: "POST", use: [sessionMiddleware] }, async (ctx) => {
         await tables();
@@ -85,6 +86,9 @@ export function sessionsPlugin({ pool, alert }) {
         }
         if (typeof b.newIpAlerts === "boolean")
           await pool.query("insert into user_prefs (user_id, new_ip_alerts) values ($1, $2) on conflict (user_id) do update set new_ip_alerts = excluded.new_ip_alerts", [id, b.newIpAlerts]);
+        // the welcome guide in Správa: once skipped or seen, it stays away on every device (Můj účet can turn it back on)
+        if (typeof b.guideDone === "boolean")
+          await pool.query("insert into user_prefs (user_id, guide_done) values ($1, $2) on conflict (user_id) do update set guide_done = excluded.guide_done", [id, b.guideDone]);
         return ctx.json({ status: true });
       }),
       revokeMySession: createAuthEndpoint("/revoke-my-session", { method: "POST", use: [sessionMiddleware] }, async (ctx) => {

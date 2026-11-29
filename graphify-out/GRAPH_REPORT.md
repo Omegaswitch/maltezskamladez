@@ -1,7 +1,7 @@
-# Graph Report - maltezskamladez  (2026-11-28)
+# Graph Report - maltezskamladez  (2026-11-29)
 
 ## Corpus Check
-- 46 files · ~135,293 words
+- 46 files · ~135,358 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: .woff2 16, (none) 3, .css 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8223ec62`
+- Built from commit: `5c97fd03`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -301,16 +301,16 @@ Nodes (4): moveChildren(), replaceWith(), unwrap(), Z
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Module()` connect `Module` to `news.js`?**
-  _High betweenness centrality (0.171) - this node is a cross-community bridge._
+  _High betweenness centrality (0.179) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `Module()` (e.g. with `ac()` and `$b()`) actually correct?**
   _`Module()` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **Should `news.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06241519674355495 - nodes in this community are weakly interconnected._
 - **Why does `v()` connect `o` to `news-editor.js`, `b`, `quill.js`, `f`, `I`, `update`?**
-  _High betweenness centrality (0.118) - this node is a cross-community bridge._
+  _High betweenness centrality (0.114) - this node is a cross-community bridge._
 - **Should `news-editor.js` be split into smaller, more focused modules?**
   _Cohesion score 0.08648648648648649 - nodes in this community are weakly interconnected._
-- **Why does `n()` connect `b` to `Module`, `m`, `quill.js`, `o`, `constructor`, `qt`, `I`, `.replaceWith`, `update`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+- **Why does `jt()` connect `qt` to `s`, `Module`, `b`, `quill.js`, `rt`, `o`, `update`?**
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
 - **Should `i` be split into smaller, more focused modules?**
   _Cohesion score 0.0531986531986532 - nodes in this community are weakly interconnected._
