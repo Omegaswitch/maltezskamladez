@@ -7,7 +7,8 @@
 // is then trusted for 30 days. Without it there are no codes (they could not be delivered) and links go to the log.
 import { betterAuth } from "better-auth";
 import { admin, twoFactor } from "better-auth/plugins";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
+import { createHmac, randomBytes } from "node:crypto";
 import { createAccessControl } from "better-auth/plugins/access";
 import { adminAc, defaultStatements } from "better-auth/plugins/admin/access";
 import pg from "pg";
@@ -103,6 +104,30 @@ async function alert(user, a) {
     <p>${t.ifYou}</p>${button(a.link, t.alertBtn)}<p style="color:#5f5f5f;font-size:14px">${t.alertNote}</p>`, user.lang);
 }
 
+// a password just set from the e-mailed link already proves the mailbox: that browser is trusted like after a code, so the
+// sign-in right after it asks for no second e-mail (a code sent then could get lost when the browser still held another
+// person's session or the code screen opened before it was sent). Same record and cookie as Better Auth's "trust device".
+const freshPw = new Map();  // reset token → user id, between the before and after hook of one request
+const trustAfterReset = {
+  id: "trust-after-reset",
+  hooks: {
+    before: [{ matcher: (c) => c.path === "/reset-password", handler: createAuthMiddleware(async (ctx) => {
+      try { const v = await ctx.context.internalAdapter.findVerificationValue(`reset-password:${ctx.body?.token}`); if (v) freshPw.set(ctx.body.token, v.value); } catch { /* never break auth */ }
+    }) }],
+    after: [{ matcher: (c) => c.path === "/reset-password", handler: createAuthMiddleware(async (ctx) => {
+      const id = freshPw.get(ctx.body?.token); freshPw.delete(ctx.body?.token);
+      if (!id || isAPIError(ctx.context.returned)) return;
+      try {
+        const trust = `trust-device-${randomBytes(24).toString("base64url")}`, maxAge = 30 * DAYS;
+        const token = createHmac("sha256", ctx.context.secret).update(`${id}!${trust}`).digest("base64url");  // = Better Auth's HMAC-SHA256, base64url without padding
+        await ctx.context.internalAdapter.createVerificationValue({ value: id, identifier: trust, expiresAt: new Date(Date.now() + maxAge * 1000) });
+        const c = ctx.context.createAuthCookie("trust_device", { maxAge });
+        await ctx.setSignedCookie(c.name, `${token}!${trust}`, ctx.context.secret, c.attributes);
+      } catch { /* the code is then asked as before */ }
+    }) }],
+  },
+};
+
 export const auth = betterAuth({
   baseURL: ORIGIN, basePath: "/api/auth",
   database: pool,
@@ -149,6 +174,7 @@ export const auth = betterAuth({
           `<p>${t.code(esc(SITE))}</p><p style="font-size:30px;font-weight:bold;letter-spacing:.14em;color:#e31a18">${otp}</p><p>${t.codeNote}</p>`, user.lang); },
       },
     })] : []),
+    ...(MAIL ? [trustAfterReset] : []),
     sessionsPlugin({ pool, alert }),
     plugin,  // last: sees the result of the other plugins
   ],
