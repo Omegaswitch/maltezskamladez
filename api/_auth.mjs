@@ -24,6 +24,9 @@ const ac = createAccessControl(defaultStatements);
 const roles = { owner: ac.newRole(adminAc.statements), admin: ac.newRole({ user: [], session: [] }), editor: ac.newRole({ user: [], session: [] }), members: ac.newRole({ user: [], session: [] }) };
 
 const DAYS = 24 * 3600, MAIL = !!process.env.RESEND_API_KEY;
+// two-step sign-in is always on in production: without RESEND_API_KEY sign-ins then fail (no code arrives) rather than
+// quietly going without it. Only a local / preview run without a mail key skips it.
+const TWO_FA = MAIL || process.env.VERCEL_ENV === "production";
 // the site's address as people see it (BETTER_AUTH_URL), e.g. orderofmalta.cz until maltezskyrad.cz takes over
 // running as the site of Česká maltézská mládež (cmm.…): its own letterhead comes from its content/site.json
 const SITE = (() => { try { return new URL(process.env.BETTER_AUTH_URL).host.replace(/^www\./, ""); } catch { return "maltezskyrad.cz"; } })();
@@ -135,7 +138,7 @@ export const auth = betterAuth({
     enabled: true, disableSignUp: true, minPasswordLength: 10, revokeSessionsOnPasswordReset: true,
     resetPasswordTokenExpiresIn: 3 * DAYS,  // the invitation link is also the "forgot password" link
     sendResetPassword: async ({ user, url }) => {
-      if (!MAIL) console.log(`password link for ${user.email}: ${url}`);  // only the project's owners can read the log
+      if (!MAIL && process.env.VERCEL_ENV !== "production") console.log(`password link for ${user.email}: ${url}`);  // local runs only, never in production logs
       // no password yet: the person was just added, so this is the invitation; otherwise a forgotten password
       const invited = !(await pool.query(`select 1 from "account" where "userId" = $1 and "providerId" = 'credential' and "password" is not null`, [user.id])).rowCount;
       const t = T[user.lang] || T.cs, sites = await SITES.sitesOf(pool, user.id);  // which news site(s): api/_sites.js
@@ -163,10 +166,10 @@ export const auth = betterAuth({
   // the site answers on orderofmalta.cz until maltezskyrad.cz takes over, with and without www: accept all four
   trustedOrigins: ["orderofmalta.cz", "maltezskyrad.cz"].flatMap((d) => [`https://${d}`, `https://www.${d}`, `https://cmm.${d}`]).concat("https://cvp.maltezskyrad.cz"),  // cmm.: Česká maltézská mládež (same accounts, api/_sites.js)
   // everyone added gets e-mail codes on new devices (existing people: see scripts/auth-schema.sql)
-  databaseHooks: MAIL ? { user: { create: { before: async (user) => ({ data: { ...user, twoFactorEnabled: true } }) } } } : undefined,
+  databaseHooks: TWO_FA ? { user: { create: { before: async (user) => ({ data: { ...user, twoFactorEnabled: true } }) } } } : undefined,
   plugins: [
     admin({ ac, roles, defaultRole: "editor", adminRoles: ["owner"] }),
-    ...(MAIL ? [twoFactor({
+    ...(TWO_FA ? [twoFactor({
       trustDeviceMaxAge: 30 * DAYS,
       otpOptions: {
         period: 10,  // minutes
@@ -174,7 +177,7 @@ export const auth = betterAuth({
           `<p>${t.code(esc(SITE))}</p><p style="font-size:30px;font-weight:bold;letter-spacing:.14em;color:#e31a18">${otp}</p><p>${t.codeNote}</p>`, user.lang); },
       },
     })] : []),
-    ...(MAIL ? [trustAfterReset] : []),
+    ...(TWO_FA ? [trustAfterReset] : []),
     sessionsPlugin({ pool, alert }),
     plugin,  // last: sees the result of the other plugins
   ],
