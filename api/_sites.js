@@ -14,7 +14,7 @@ const TABLE = "create table if not exists user_sites (user_id text primary key, 
 
 async function sitesOf(pool, userId) {
   try { return (await pool.query("select sites from user_sites where user_id = $1", [userId])).rows[0]?.sites || "main"; }
-  catch { return "main"; }  // the table appears with the first choice made in Přístupy
+  catch (e) { if (e && e.code === "42P01") return "main"; throw e; }  // no table yet (it appears with the first choice in Přístupy); any other error is not taken as "main"
 }
 const mayPublish = (sites, here) => sites === "both" || sites === here;
 // where to send someone who opened the other site's editor

@@ -7,6 +7,8 @@ const crypto = require("node:crypto");
 
 const W = 560, H = 260, Z = 10, R = 60;  // at zoom 10 a pixel is ~100 m in Central Europe: the circle is ~6 km
 const sign = (lat, lon) => crypto.createHmac("sha256", process.env.BETTER_AUTH_SECRET || "").update(`map:${lat},${lon}`).digest("base64url").slice(0, 16);
+// constant-time comparison of the signature; no secret set means no map at all
+const signed = (lat, lon, sig) => { if (!process.env.BETTER_AUTH_SECRET) return false; const a = Buffer.from(String(sig || "")), b = Buffer.from(sign(lat, lon)); return a.length === b.length && crypto.timingSafeEqual(a, b); };
 
 const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 const crc = (b) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
@@ -15,13 +17,13 @@ function decode(buf) {  // â†’ { w, h, rgb } for grey/RGB/palette/RGBA tiles, 1â
   let p = 8, w, h, depth, type, pal, idat = [];
   while (p < buf.length) {
     const len = buf.readUInt32BE(p), t = buf.toString("latin1", p + 4, p + 8), d = buf.subarray(p + 8, p + 8 + len);
-    if (t === "IHDR") { w = d.readUInt32BE(0); h = d.readUInt32BE(4); depth = d[8]; type = d[9]; if (d[12]) throw new Error("png interlaced"); }
+    if (t === "IHDR") { w = d.readUInt32BE(0); h = d.readUInt32BE(4); depth = d[8]; type = d[9]; if (d[12]) throw new Error("png interlaced"); if (w > 512 || h > 512) throw new Error("png size"); }
     else if (t === "PLTE") pal = d;
     else if (t === "IDAT") idat.push(d);
     p += 12 + len;
   }
   const ch = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[type], bpp = Math.max(1, (ch * depth) >> 3), stride = Math.ceil((w * ch * depth) / 8);
-  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const raw = zlib.inflateSync(Buffer.concat(idat), { maxOutputLength: 4 << 20 });  // a tile is 256 px: never more than a few MB
   const px = Buffer.alloc(h * stride);
   for (let y = 0; y < h; y++) {
     const f = raw[y * (stride + 1)], src = y * (stride + 1) + 1, row = y * stride;
@@ -87,7 +89,7 @@ async function render(lat, lon) {
 
 module.exports = async (req, res) => {
   const q = new URL(req.url, "http://local").searchParams, lat = +q.get("lat"), lon = +q.get("lon");
-  if (!(Math.abs(lat) < 85 && Math.abs(lon) <= 180) || q.get("sig") !== sign(q.get("lat"), q.get("lon"))) { res.statusCode = 404; return res.end(); }
+  if (!(Math.abs(lat) < 85 && Math.abs(lon) <= 180) || !signed(q.get("lat"), q.get("lon"), q.get("sig"))) { res.statusCode = 404; return res.end(); }
   try {
     const png = await render(lat, lon);
     res.setHeader("Content-Type", "image/png");

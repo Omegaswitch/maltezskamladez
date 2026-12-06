@@ -8,7 +8,7 @@ module.exports = async (req, res) => {
   const secret = process.env.CRON_SECRET, hook = process.env.DEPLOY_HOOK_URL;
   const given = Buffer.from(String(req.headers.authorization || "")), wanted = Buffer.from(`Bearer ${secret}`);
   if (!secret || given.length !== wanted.length || !crypto.timingSafeEqual(given, wanted)) return res.status(401).json({ error: "unauthorized" });
-  if (!hook) return res.status(200).json({ rebuilt: false, reason: "DEPLOY_HOOK_URL is not set" });
+  if (!hook) return res.status(503).json({ rebuilt: false });
   const r = await fetch(hook, { method: "POST" });
   res.status(r.ok ? 200 : 502).json({ rebuilt: r.ok });
 };

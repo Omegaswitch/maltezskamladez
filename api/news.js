@@ -75,9 +75,26 @@ function safeHref(v) {
 
 // Rebuilds every tag from an allowlist; anything else becomes text or disappears. The editor sends semantic
 // HTML (headings, bold, lists, links, quotes, photos uploaded to /media/), so nothing legitimate is lost.
+// <script>…</script> and the like go with their content. A loop, not one regex: a regex with many unclosed "<script"
+// would rescan the rest of the text for each of them (an e-mail of 200 KB could hang the function); unclosed, the rest goes.
+const BLOCK = /<(script|style|iframe|object|svg|math)\b/gi;
+function dropBlocks(html) {
+  let out = "", from = 0, m;
+  const low = html.toLowerCase();
+  BLOCK.lastIndex = 0;
+  while ((m = BLOCK.exec(html))) {
+    out += html.slice(from, m.index);
+    const end = low.indexOf(`</${m[1].toLowerCase()}`, BLOCK.lastIndex);
+    if (end < 0) return out;
+    const close = html.indexOf(">", end);
+    if (close < 0) return out;
+    from = BLOCK.lastIndex = close + 1;
+  }
+  return out + html.slice(from);
+}
+
 function sanitise(html) {
-  html = String(html).replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style|iframe|object|svg|math)\b[\s\S]*?<\/\1\s*>/gi, "")
-    .replace(/&nbsp;| /g, " ");
+  html = dropBlocks(String(html).replace(/<!--[\s\S]*?-->/g, "")).replace(/&nbsp;| /g, " ");
   let out = "";
   const open = [];
   for (const part of html.split(/(<\/?[a-zA-Z][^<>]*>)/)) {
@@ -200,7 +217,7 @@ function validToken(f) {
 // ---------------------------------------------------------------- news
 
 const NEWS_PATH = /^content\/news\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\.html$/;
-const MEDIA_URL = /^\/media\/[A-Za-z0-9\/._%-]+$/;
+const MEDIA_URL = /^\/media\/(?!.*(?:\.\.|%2e|%2f|%5c))[A-Za-z0-9\/._%-]+$/i;  // no "..": a photo address must not lead out of /media/
 const FILE_P = /\n?<p class="file"><a href="([^"]+)">([^<]*)<\/a> \(([A-Z0-9]+)\)<\/p>/g;
 // older imported posts may hold captions, dividers or tables the editor cannot reproduce; their text is kept as it is
 const editable = (html) => !/<(figure|figcaption|table|hr|h4|h5|div|iframe|video)\b/i.test(html);

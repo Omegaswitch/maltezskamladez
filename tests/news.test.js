@@ -328,6 +328,6 @@ const lastCommit = () => commits[commits.length - 1];
   assert.strictEqual((await cron("Bearer undefined"))[0], 401);
   process.env.CRON_SECRET = "cron-secret";
   assert.strictEqual((await cron("Bearer wrong-secret"))[0], 401);
-  assert.deepStrictEqual(await cron("Bearer cron-secret"), [200, { rebuilt: false, reason: "DEPLOY_HOOK_URL is not set" }]);
+  assert.deepStrictEqual(await cron("Bearer cron-secret"), [503, { rebuilt: false }]);  // no deploy hook: nothing to call
   console.log("news ok");
 })().catch((e) => { console.error(e); process.exit(1); });
