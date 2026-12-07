@@ -1,17 +1,17 @@
-# Graph Report - mladez-dd  (2026-12-07)
+# Graph Report - mladez-otp  (2026-12-07)
 
 ## Corpus Check
-- 47 files · ~137,350 words
+- 47 files · ~138,603 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 24 file(s) not represented in the graph (top: .woff2 16, (none) 4, .css 2)
 
 ## Summary
-- 1040 nodes · 2051 edges · 57 communities (47 shown, 10 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 83 edges (avg confidence: 0.85)
+- 1047 nodes · 2069 edges · 57 communities (48 shown, 9 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 86 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6c5606c4`
+- Built from commit: `12c7b1ff`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -44,7 +44,7 @@
 - home_feature
 - check.py
 - vercel.json
-- qt
+- I
 - render_page
 - Product
 - Publishing (news, notices, galleries)
@@ -70,7 +70,7 @@
 - localized_nav
 - CLAUDE.md
 - _existing
-- Z
+- unwrap
 
 ## God Nodes (most connected - your core abstractions)
 1. `i` - 57 edges
@@ -79,7 +79,7 @@
 4. `o` - 39 edges
 5. `m` - 38 edges
 6. `h()` - 31 edges
-7. `T()` - 29 edges
+7. `T()` - 30 edges
 8. `jt()` - 26 edges
 9. `b()` - 23 edges
 10. `publish()` - 20 edges
@@ -91,30 +91,30 @@
   docs/asset-manifest.md → build.py
 - `Pages` --references--> `privacy_html()`  [INFERRED]
   docs/content-inventory.md → build.py
+- `draw()` --indirect_call--> `status()`  [INFERRED]
+  static/js/news-editor.js → tests/news.test.js
 - `jt()` --indirect_call--> `P()`  [INFERRED]
   static/js/vendor/quill-2.0.3/quill.js → static/js/vendor/ghostscript-1.1.0/gs.js
-- `ua()` --indirect_call--> `E()`  [INFERRED]
-  static/js/vendor/ghostscript-1.1.0/gs.js → static/js/vendor/quill-2.0.3/quill.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (57 total, 10 thin omitted)
+## Communities (57 total, 9 thin omitted)
 
 ### Community 0 - "news.js"
 Cohesion: 0.06
 Nodes (55): ALLOWED, auditEntry(), CATEGORIES, commit(), configured(), contentsPath(), crypto, dropBlocks() (+47 more)
 
 ### Community 1 - "news-editor.js"
-Cohesion: 0.09
-Nodes (72): addCategory(), applyLang(), attachmentRow(), authCall(), authJson(), block(), blocks(), btn() (+64 more)
+Cohesion: 0.08
+Nodes (79): active(), addCategory(), applyLang(), attachmentRow(), authCall(), authJson(), block(), blocks() (+71 more)
 
 ### Community 2 - "i"
-Cohesion: 0.06
+Cohesion: 0.05
 Nodes (6): d(), getText(), handleDOM(), handler(), i, U()
 
 ### Community 3 - "s"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (3): h(), register(), s
 
 ### Community 4 - "Module"
@@ -122,20 +122,20 @@ Cohesion: 0.06
 Nodes (34): Module(), a(), Aa(), bb(), c(), cc(), a(), d() (+26 more)
 
 ### Community 5 - "m"
-Cohesion: 0.07
-Nodes (9): attachUI(), descendant(), descendants(), et, g(), getHTML(), m, nt() (+1 more)
+Cohesion: 0.08
+Nodes (7): attachUI(), descendant(), et, getHTML(), m, nt(), query()
 
 ### Community 6 - "b"
-Cohesion: 0.15
-Nodes (8): b(), find(), getFormat(), moveChildren(), n(), O(), replaceWith(), unwrap()
+Cohesion: 0.17
+Nodes (7): b(), create(), find(), g(), getFormat(), n(), O()
 
 ### Community 7 - "quill.js"
 Cohesion: 0.05
-Nodes (24): buildItem(), buildLabel(), buildOptions(), buildPicker(), close(), copy(), detach(), Dt() (+16 more)
+Nodes (15): copy(), Dt(), emit(), handleCompositionEnd(), handleCompositionStart(), hasNext(), ht(), It() (+7 more)
 
 ### Community 9 - "rt"
-Cohesion: 0.09
-Nodes (7): add(), G, Q, u, value(), X, z()
+Cohesion: 0.10
+Nodes (5): G, Q, u, X, z()
 
 ### Community 10 - "Components"
 Cohesion: 0.07
@@ -150,8 +150,8 @@ Cohesion: 0.10
 Nodes (13): applyDelta(), attach(), deleteText(), f, formatLine(), formatText(), insertContents(), insertEmbed() (+5 more)
 
 ### Community 13 - "c"
-Cohesion: 0.10
-Nodes (4): c, clone(), create(), j
+Cohesion: 0.11
+Nodes (4): c, clone(), j, normalizeNative()
 
 ### Community 14 - "build.py"
 Cohesion: 0.11
@@ -166,8 +166,8 @@ Cohesion: 0.11
 Nodes (17): runs-on, steps, CI, jobs, build, name, on, pull_request (+9 more)
 
 ### Community 17 - "constructor"
-Cohesion: 0.13
-Nodes (22): A(), a, build(), constructor(), focus(), getDelta(), getNativeRange(), getRange() (+14 more)
+Cohesion: 0.12
+Nodes (24): A(), build(), buildItem(), buildLabel(), buildOptions(), buildPicker(), close(), constructor() (+16 more)
 
 ### Community 18 - "import_wp.py"
 Cohesion: 0.24
@@ -182,16 +182,16 @@ Cohesion: 0.14
 Nodes (14): ac, freshPw, HERE_CMM, LOC, NEW_PW, ORIGIN, { plugin, put }, pool (+6 more)
 
 ### Community 21 - "optimize"
-Cohesion: 0.14
-Nodes (14): appendChild(), deleteAt(), enforceAllowedChildren(), format(), formatAt(), insertAt(), insertBefore(), isolate() (+6 more)
+Cohesion: 0.13
+Nodes (14): appendChild(), deleteAt(), descendants(), enforceAllowedChildren(), format(), formatAt(), insertAt(), isolate() (+6 more)
 
 ### Community 22 - "_mail.js"
 Cohesion: 0.24
 Nodes (10): alert(), auth, mail(), brandOf(), button(), esc(), frame(), L (+2 more)
 
 ### Community 23 - "qt"
-Cohesion: 0.11
-Nodes (22): Bt(), Ct(), Et(), F(), Ft(), Gt(), e(), jt() (+14 more)
+Cohesion: 0.09
+Nodes (25): Bt(), Ct(), Et(), F(), Ft(), Gt(), hide(), e() (+17 more)
 
 ### Community 25 - "load_news"
 Cohesion: 0.29
@@ -205,9 +205,9 @@ Nodes (4): main(), Page, redirect_sources(), resolves()
 Cohesion: 0.17
 Nodes (11): buildCommand, cleanUrls, crons, framework, headers, installCommand, outputDirectory, redirects (+3 more)
 
-### Community 29 - "qt"
-Cohesion: 0.29
-Nodes (3): hide(), qt(), St()
+### Community 29 - "I"
+Cohesion: 0.21
+Nodes (9): a, add(), detach(), I(), i(), l(), p(), remove() (+1 more)
 
 ### Community 30 - "render_page"
 Cohesion: 0.24
@@ -289,23 +289,27 @@ Nodes (3): authHooks(), PATHS, who()
 Cohesion: 0.67
 Nodes (3): _descendants(), side_nav(), walk()
 
+### Community 57 - "unwrap"
+Cohesion: 0.22
+Nodes (4): moveChildren(), replaceWith(), unwrap(), Z
+
 ## Knowledge Gaps
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Module()` connect `Module` to `news.js`?**
-  _High betweenness centrality (0.212) - this node is a cross-community bridge._
+  _High betweenness centrality (0.169) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `Module()` (e.g. with `ac()` and `$b()`) actually correct?**
   _`Module()` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **Should `news.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.061457418788410885 - nodes in this community are weakly interconnected._
-- **Why does `v()` connect `o` to `news-editor.js`, `b`, `constructor`, `quill.js`?**
-  _High betweenness centrality (0.106) - this node is a cross-community bridge._
+  _Cohesion score 0.06286748077792854 - nodes in this community are weakly interconnected._
+- **Why does `v()` connect `o` to `news-editor.js`, `b`, `quill.js`, `constructor`, `I`?**
+  _High betweenness centrality (0.101) - this node is a cross-community bridge._
 - **Should `news-editor.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.08648648648648649 - nodes in this community are weakly interconnected._
-- **Why does `n()` connect `b` to `Module`, `m`, `quill.js`, `o`, `c`, `constructor`, `optimize`, `qt`?**
-  _High betweenness centrality (0.084) - this node is a cross-community bridge._
+  _Cohesion score 0.07522774022920953 - nodes in this community are weakly interconnected._
+- **Why does `s` connect `s` to `i`, `m`, `b`, `quill.js`, `rt`, `o`, `optimize`, `qt`, `I`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Should `i` be split into smaller, more focused modules?**
-  _Cohesion score 0.055152394775036286 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05450733752620545 - nodes in this community are weakly interconnected._
