@@ -818,4 +818,6 @@ button.btn[disabled]{opacity:.65;cursor:progress}
 .sdd-glide::before{content:"";position:absolute;left:0;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:2px;background:var(--ink-strong)}
 @keyframes sdd-grow{from{clip-path:var(--from)}to{clip-path:inset(0)}}
 @keyframes sdd-out{to{opacity:0}}
+.sdd-pop[data-state=open] .sdd-glide{animation:sdd-glide-in .15s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(60ms + var(--i,0) * 20ms)}
 @keyframes sdd-in{from{opacity:0;transform:translateX(8px)}}
+@keyframes sdd-glide-in{from{opacity:0;translate:8px 0}}
