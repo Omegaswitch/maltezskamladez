@@ -1,17 +1,17 @@
-# Graph Report - maltezskamladez  (2026-11-29)
+# Graph Report - mladez-dd  (2026-12-07)
 
 ## Corpus Check
-- 46 files · ~135,358 words
+- 47 files · ~137,350 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 23 file(s) not represented in the graph (top: .woff2 16, (none) 3, .css 2)
+- Unclassified: 24 file(s) not represented in the graph (top: .woff2 16, (none) 4, .css 2)
 
 ## Summary
-- 1021 nodes · 2014 edges · 58 communities (48 shown, 10 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 78 edges (avg confidence: 0.85)
+- 1040 nodes · 2051 edges · 57 communities (47 shown, 10 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 83 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5c97fd03`
+- Built from commit: `6c5606c4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -35,16 +35,16 @@
 - steps
 - constructor
 - import_wp.py
-- f
+- enhance
 - _auth.mjs
 - optimize
 - _mail.js
 - qt
 - load_news
-- render_home
+- home_feature
 - check.py
 - vercel.json
-- update
+- qt
 - render_page
 - Product
 - Publishing (news, notices, galleries)
@@ -70,8 +70,7 @@
 - localized_nav
 - CLAUDE.md
 - _existing
-- I
-- .replaceWith
+- Z
 
 ## God Nodes (most connected - your core abstractions)
 1. `i` - 57 edges
@@ -100,18 +99,18 @@
 ## Import Cycles
 - None detected.
 
-## Communities (58 total, 10 thin omitted)
+## Communities (57 total, 10 thin omitted)
 
 ### Community 0 - "news.js"
 Cohesion: 0.06
-Nodes (54): ALLOWED, auditEntry(), CATEGORIES, commit(), configured(), contentsPath(), crypto, editable() (+46 more)
+Nodes (55): ALLOWED, auditEntry(), CATEGORIES, commit(), configured(), contentsPath(), crypto, dropBlocks() (+47 more)
 
 ### Community 1 - "news-editor.js"
 Cohesion: 0.09
 Nodes (72): addCategory(), applyLang(), attachmentRow(), authCall(), authJson(), block(), blocks(), btn() (+64 more)
 
 ### Community 2 - "i"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (6): d(), getText(), handleDOM(), handler(), i, U()
 
 ### Community 3 - "s"
@@ -123,20 +122,20 @@ Cohesion: 0.06
 Nodes (34): Module(), a(), Aa(), bb(), c(), cc(), a(), d() (+26 more)
 
 ### Community 5 - "m"
-Cohesion: 0.06
-Nodes (10): attachUI(), descendant(), descendants(), et, g(), getHTML(), j, m (+2 more)
+Cohesion: 0.07
+Nodes (9): attachUI(), descendant(), descendants(), et, g(), getHTML(), m, nt() (+1 more)
 
 ### Community 6 - "b"
-Cohesion: 0.18
-Nodes (7): b(), create(), find(), getFormat(), e(), M(), n()
+Cohesion: 0.15
+Nodes (8): b(), find(), getFormat(), moveChildren(), n(), O(), replaceWith(), unwrap()
 
 ### Community 7 - "quill.js"
-Cohesion: 0.06
-Nodes (13): copy(), emit(), handleCompositionEnd(), handleCompositionStart(), hasNext(), ht(), L, move() (+5 more)
+Cohesion: 0.05
+Nodes (24): buildItem(), buildLabel(), buildOptions(), buildPicker(), close(), copy(), detach(), Dt() (+16 more)
 
 ### Community 9 - "rt"
-Cohesion: 0.10
-Nodes (5): G, Q, u, X, z()
+Cohesion: 0.09
+Nodes (7): add(), G, Q, u, value(), X, z()
 
 ### Community 10 - "Components"
 Cohesion: 0.07
@@ -147,52 +146,56 @@ Cohesion: 0.10
 Nodes (5): E(), N, q(), R(), w()
 
 ### Community 12 - "o"
-Cohesion: 0.16
-Nodes (12): applyDelta(), attach(), deleteText(), formatLine(), formatText(), insertContents(), insertEmbed(), insertText() (+4 more)
+Cohesion: 0.10
+Nodes (13): applyDelta(), attach(), deleteText(), f, formatLine(), formatText(), insertContents(), insertEmbed() (+5 more)
+
+### Community 13 - "c"
+Cohesion: 0.10
+Nodes (4): c, clone(), create(), j
 
 ### Community 14 - "build.py"
-Cohesion: 0.12
-Nodes (10): event_slug(), event_when(), events_list(), gallery_posts(), _index(), page_for(), page_title(), photos_of() (+2 more)
+Cohesion: 0.11
+Nodes (15): event_slug(), event_when(), events_list(), _fix(), gallery_html(), gallery_posts(), _index(), load_pages() (+7 more)
 
 ### Community 15 - "layout"
-Cohesion: 0.17
-Nodes (16): breadcrumbs(), build(), calendar_widget(), crumbs_html(), home_url(), is_news(), lang_switch(), layout() (+8 more)
+Cohesion: 0.13
+Nodes (20): breadcrumbs(), build(), calendar_widget(), crumbs_html(), gm_feed(), home_url(), is_news(), lang_switch() (+12 more)
 
 ### Community 16 - "steps"
 Cohesion: 0.11
 Nodes (17): runs-on, steps, CI, jobs, build, name, on, pull_request (+9 more)
 
 ### Community 17 - "constructor"
-Cohesion: 0.16
-Nodes (18): buildItem(), buildLabel(), buildOptions(), buildPicker(), close(), constructor(), escape(), focus() (+10 more)
+Cohesion: 0.13
+Nodes (22): A(), a, build(), constructor(), focus(), getDelta(), getNativeRange(), getRange() (+14 more)
 
 ### Community 18 - "import_wp.py"
 Cohesion: 0.24
 Nodes (10): expand_acronym(), get_all(), get_json(), main(), page_body(), _self_test(), text_excerpt(), tidy_files() (+2 more)
 
+### Community 19 - "enhance"
+Cohesion: 0.29
+Nodes (13): enhance(), close(), hi(), moved(), opts(), outside(), pick(), place() (+5 more)
+
 ### Community 20 - "_auth.mjs"
-Cohesion: 0.17
-Nodes (12): ac, HERE_CMM, LOC, NEW_PW, ORIGIN, { plugin, put }, pool, roles (+4 more)
+Cohesion: 0.14
+Nodes (14): ac, freshPw, HERE_CMM, LOC, NEW_PW, ORIGIN, { plugin, put }, pool (+6 more)
 
 ### Community 21 - "optimize"
-Cohesion: 0.15
-Nodes (12): appendChild(), deleteAt(), enforceAllowedChildren(), formatAt(), insertAt(), isolate(), length(), optimize() (+4 more)
+Cohesion: 0.14
+Nodes (14): appendChild(), deleteAt(), enforceAllowedChildren(), format(), formatAt(), insertAt(), insertBefore(), isolate() (+6 more)
 
 ### Community 22 - "_mail.js"
 Cohesion: 0.24
 Nodes (10): alert(), auth, mail(), brandOf(), button(), esc(), frame(), L (+2 more)
 
 ### Community 23 - "qt"
-Cohesion: 0.08
-Nodes (26): Bt(), Ct(), Dt(), Et(), F(), Ft(), Gt(), hide() (+18 more)
+Cohesion: 0.11
+Nodes (22): Bt(), Ct(), Et(), F(), Ft(), Gt(), e(), jt() (+14 more)
 
 ### Community 25 - "load_news"
-Cohesion: 0.20
-Nodes (7): _fix(), load_news(), load_pages(), media_refs(), read_doc(), withheld_media(), withhold_photos()
-
-### Community 26 - "render_home"
-Cohesion: 0.22
-Nodes (6): gm_feed(), home_feature(), localized(), news_item(), render_home(), short_date()
+Cohesion: 0.29
+Nodes (4): load_news(), media_refs(), withheld_media(), withhold_photos()
 
 ### Community 27 - "check.py"
 Cohesion: 0.18
@@ -202,13 +205,13 @@ Nodes (4): main(), Page, redirect_sources(), resolves()
 Cohesion: 0.17
 Nodes (11): buildCommand, cleanUrls, crons, framework, headers, installCommand, outputDirectory, redirects (+3 more)
 
-### Community 29 - "update"
+### Community 29 - "qt"
 Cohesion: 0.29
-Nodes (8): A(), build(), getDelta(), getRange(), insertBefore(), normalizedToRange(), update(), y()
+Nodes (3): hide(), qt(), St()
 
 ### Community 30 - "render_page"
-Cohesion: 0.22
-Nodes (9): contact_card(), enhance_body(), fix_img(), fmt_date(), gallery_html(), image_size(), img(), render_article() (+1 more)
+Cohesion: 0.24
+Nodes (8): contact_card(), enhance_body(), fix_img(), fmt_date(), image_size(), img(), render_article(), render_page()
 
 ### Community 31 - "Product"
 Cohesion: 0.20
@@ -231,8 +234,8 @@ Cohesion: 0.25
 Nodes (7): Build, Calendar and the CSP, Canonical host and the current certificate fault, Deployment, Hosting, Launch checklist, nginx translation
 
 ### Community 37 - "map.js"
-Cohesion: 0.24
-Nodes (7): CRC, crc(), crypto, decode(), encode(), render(), zlib
+Cohesion: 0.23
+Nodes (9): CRC, crc(), crypto, decode(), encode(), render(), sign(), signed() (+1 more)
 
 ### Community 38 - "package.json"
 Cohesion: 0.24
@@ -286,14 +289,6 @@ Nodes (3): authHooks(), PATHS, who()
 Cohesion: 0.67
 Nodes (3): _descendants(), side_nav(), walk()
 
-### Community 56 - "I"
-Cohesion: 0.21
-Nodes (9): a, add(), detach(), I(), i(), l(), p(), remove() (+1 more)
-
-### Community 57 - ".replaceWith"
-Cohesion: 0.22
-Nodes (4): moveChildren(), replaceWith(), unwrap(), Z
-
 ## Knowledge Gaps
 - **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -301,16 +296,16 @@ Nodes (4): moveChildren(), replaceWith(), unwrap(), Z
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Module()` connect `Module` to `news.js`?**
-  _High betweenness centrality (0.179) - this node is a cross-community bridge._
+  _High betweenness centrality (0.212) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `Module()` (e.g. with `ac()` and `$b()`) actually correct?**
   _`Module()` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **Should `news.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.06241519674355495 - nodes in this community are weakly interconnected._
-- **Why does `v()` connect `o` to `news-editor.js`, `b`, `quill.js`, `f`, `I`, `update`?**
-  _High betweenness centrality (0.114) - this node is a cross-community bridge._
+  _Cohesion score 0.061457418788410885 - nodes in this community are weakly interconnected._
+- **Why does `v()` connect `o` to `news-editor.js`, `b`, `constructor`, `quill.js`?**
+  _High betweenness centrality (0.106) - this node is a cross-community bridge._
 - **Should `news-editor.js` be split into smaller, more focused modules?**
   _Cohesion score 0.08648648648648649 - nodes in this community are weakly interconnected._
-- **Why does `jt()` connect `qt` to `s`, `Module`, `b`, `quill.js`, `rt`, `o`, `update`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+- **Why does `n()` connect `b` to `Module`, `m`, `quill.js`, `o`, `c`, `constructor`, `optimize`, `qt`?**
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Should `i` be split into smaller, more focused modules?**
-  _Cohesion score 0.0531986531986532 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.055152394775036286 - nodes in this community are weakly interconnected._

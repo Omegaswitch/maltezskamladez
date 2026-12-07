@@ -737,3 +737,34 @@ button.btn[disabled]{opacity:.65;cursor:progress}
 .ne .ne-user-acts select{padding-right:32px;background-position:right 8px center}
 .ne .btn--ghost.is-busy{--dot:var(--red)}
 /* outline buttons are white: their spinner is red, not white on white */
+
+/* smooth dropdown (static/js/smooth-select.js), the Správa look: the panel grows out of its trigger (a 3px red top),
+   options slide in one after another, a highlight with a 3px ink bar glides to the hovered or keyboard option */
+.sdd{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;max-width:100%;cursor:pointer;text-align:left;font:inherit;color:var(--ink-strong);background:#fff}
+.sdd-v{display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-width:0}
+.sdd-v>span{grid-area:1/1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;visibility:hidden}
+.sdd-v>span.on{visibility:visible}
+.sdd>svg{flex:none;color:#333}
+.sdd:disabled{cursor:not-allowed;opacity:.55}
+.ne .sdd{width:100%;height:var(--ctl,46px);padding:0 12px;border:1px solid var(--ne-input);border-radius:var(--ne-rc);font-size:1rem;transition:border-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease)}
+.ne .sdd:hover:not(:disabled){border-color:#8a8a8a}
+.ne .sdd:focus-visible,.ne .sdd[aria-expanded=true]{outline:0;border-color:var(--red);box-shadow:0 0 0 3px var(--ne-ring)}
+.ne .ne-user-acts .sdd{width:auto;height:var(--ctl,36px);padding:0 8px 0 12px}
+.sdd-pop{position:fixed;z-index:60;box-sizing:border-box;max-width:calc(100vw - 16px);overflow:auto;padding:4px 0;background:#fff;border:1px solid var(--rule);border-top:3px solid var(--red);box-shadow:0 10px 30px rgba(0,0,0,.14);font:400 .95rem/1.35 var(--ui);color:var(--ink-strong);
+  --from:inset(0 calc(100% - var(--tw)) calc(100% - var(--th)) 0)}
+.sdd-pop[data-align=end]{--from:inset(0 0 calc(100% - var(--th)) calc(100% - var(--tw)))}
+.sdd-pop[data-side=top]{--from:inset(calc(100% - var(--th)) calc(100% - var(--tw)) 0 0)}
+.sdd-pop[data-side=top][data-align=end]{--from:inset(calc(100% - var(--th)) 0 0 calc(100% - var(--tw)))}
+.sdd-pop[data-state=open]{animation:sdd-grow .38s cubic-bezier(.23,1,.32,1)}
+.sdd-pop[data-state=closed]{animation:sdd-out .12s ease-in forwards;pointer-events:none}
+.sdd-opt{position:relative;z-index:1;display:flex;align-items:center;min-height:40px;padding:6px 16px;box-sizing:border-box;cursor:pointer}
+.sdd-pop[data-state=open] .sdd-opt{animation:sdd-in .15s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(60ms + var(--i,0) * 20ms)}
+.sdd-opt[data-highlighted]{color:var(--red-text)}
+.sdd-opt[data-state=checked]{font-weight:600}
+.sdd-opt[aria-disabled]{color:var(--muted);cursor:default}
+.sdd-glide{position:absolute;left:0;right:0;top:0;height:0;background:var(--grey);pointer-events:none;opacity:0;transition:transform .3s var(--sdd-glide),height .3s var(--sdd-glide),opacity .15s;
+  --sdd-glide:linear(0,.24 6%,.62 14%,.87 24%,.99 34%,1.02 43%,1.02 52%,1.005 66%,1)}
+.sdd-glide::before{content:"";position:absolute;left:0;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:2px;background:var(--ink-strong)}
+@keyframes sdd-grow{from{clip-path:var(--from)}to{clip-path:inset(0)}}
+@keyframes sdd-out{to{opacity:0}}
+@keyframes sdd-in{from{opacity:0;transform:translateX(8px)}}

@@ -18,17 +18,17 @@
   "16": "steps",
   "17": "constructor",
   "18": "import_wp.py",
-  "19": "f",
+  "19": "enhance",
   "20": "_auth.mjs",
   "21": "optimize",
   "22": "_mail.js",
   "23": "qt",
   "24": "auth.js",
   "25": "load_news",
-  "26": "render_home",
+  "26": "home_feature",
   "27": "check.py",
   "28": "vercel.json",
-  "29": "update",
+  "29": "qt",
   "30": "render_page",
   "31": "Product",
   "32": "Publishing (news, notices, galleries)",
@@ -55,6 +55,5 @@
   "53": "CLAUDE.md",
   "54": "_existing",
   "55": "head.js",
-  "56": "I",
-  "57": ".replaceWith"
+  "57": "Z"
 }
