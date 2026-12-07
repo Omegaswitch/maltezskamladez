@@ -1003,6 +1003,7 @@ def render_news_editor():
 </div>
 <link rel="stylesheet" href="/js/vendor/quill-2.0.3/quill.snow.css">
 <script src="/js/vendor/quill-2.0.3/quill.js"></script>
+<script src="/js/smooth-select.js?v={ASSET_VERSION}"></script>
 <script src="/js/news-editor.js?v={ASSET_VERSION}"></script>"""
     h = layout(lang="cs", url=NEWS_EDITOR_URL, title="Přidat aktualitu", body=body, description="Přidání aktuality na web České maltézské mládeže.")
     return h.replace("<head>\n", '<head>\n<meta name="robots" content="noindex, nofollow">\n', 1) if PRODUCTION else h
