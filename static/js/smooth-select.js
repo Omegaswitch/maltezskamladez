@@ -14,15 +14,22 @@
   var fold = function (s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); };
   var ev = function (el, t) { el.dispatchEvent(new Event(t, { bubbles: true })); };
 
-  // moves the highlight onto the highlighted (else the selected) option; the first placement jumps, later moves glide
+  // moves the highlight onto the highlighted (else the selected) option; the first placement jumps and fades in with its
+  // option, later moves glide; when the highlight clears it waits a moment before sliding back, so it never snaps
   function glide(ind) {
-    var list = ind.parentElement, shown = false;
-    var place = function () {
-      var o = list.querySelector(".sdd-opt[data-highlighted]") || list.querySelector(".sdd-opt[data-state=checked]");
+    var list = ind.parentElement, shown = false, back = 0;
+    var checked = function () { return list.querySelector(".sdd-opt[data-state=checked]"); };
+    var move = function (o) {
       if (!o) { ind.style.opacity = "0"; shown = false; return; }
-      if (!shown) ind.style.transition = "none";
+      if (!shown) { ind.style.transition = "none"; ind.style.setProperty("--i", o.style.getPropertyValue("--i") || "0"); }
       ind.style.transform = "translateY(" + o.offsetTop + "px)"; ind.style.height = o.offsetHeight + "px"; ind.style.opacity = "1";
       if (!shown) { void ind.offsetHeight; ind.style.transition = ""; shown = true; }
+    };
+    var place = function () {
+      clearTimeout(back);
+      var hi = list.querySelector(".sdd-opt[data-highlighted]");
+      if (hi || !shown) return move(hi || checked());
+      back = setTimeout(function () { move(checked()); }, 160);
     };
     new MutationObserver(place).observe(list, { subtree: true, attributes: true, attributeFilter: ["data-highlighted", "data-state"] });
     place();
