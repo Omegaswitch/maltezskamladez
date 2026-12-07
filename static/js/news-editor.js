@@ -26,6 +26,12 @@
       "code.label": "Kód",
       "code.verify": "Ověřit",
       "code.again": "Poslat nový kód",
+      "code.aria": "Kód, 6 číslic",
+      "code.q": "Nepřišel vám kód?",
+      "code.in": "Znovu poslat za",
+      "code.ok": "Ověřeno",
+      "code.verifying": "Ověřuji kód",
+      "code.ready": "Kód teď můžete poslat znovu",
       "forgot.title": "Nastavení hesla",
       "forgot.text": "Zadejte e-mail, který vám správce webu zapsal. Pošleme na něj odkaz, kterým si heslo nastavíte.",
       "forgot.send": "Poslat odkaz",
@@ -256,6 +262,12 @@
       "code.label": "Code",
       "code.verify": "Verify",
       "code.again": "Send a new code",
+      "code.aria": "Code, 6 digits",
+      "code.q": "Didn't get a code?",
+      "code.in": "Resend in",
+      "code.ok": "Verified",
+      "code.verifying": "Verifying code",
+      "code.ready": "You can resend the code now",
       "forgot.title": "Set a password",
       "forgot.text": "Enter the e-mail address the website administrator registered for you. We will send you a link to set your password.",
       "forgot.send": "Send link",
@@ -486,6 +498,12 @@
       "code.label": "Code",
       "code.verify": "Bestätigen",
       "code.again": "Neuen Code senden",
+      "code.aria": "Code, 6 Ziffern",
+      "code.q": "Keinen Code erhalten?",
+      "code.in": "Erneut senden in",
+      "code.ok": "Bestätigt",
+      "code.verifying": "Code wird geprüft",
+      "code.ready": "Sie können den Code jetzt erneut senden",
       "forgot.title": "Passwort festlegen",
       "forgot.text": "Geben Sie die E-Mail-Adresse ein, die der Website-Verwalter für Sie eingetragen hat. Wir senden Ihnen einen Link zum Festlegen des Passworts.",
       "forgot.send": "Link senden",
@@ -716,6 +734,12 @@
       "code.label": "Code",
       "code.verify": "Vérifier",
       "code.again": "Envoyer un nouveau code",
+      "code.aria": "Code, 6 chiffres",
+      "code.q": "Vous n’avez pas reçu de code ?",
+      "code.in": "Renvoyer dans",
+      "code.ok": "Vérifié",
+      "code.verifying": "Vérification du code",
+      "code.ready": "Vous pouvez maintenant renvoyer le code",
       "forgot.title": "Définir un mot de passe",
       "forgot.text": "Saisissez l’adresse e-mail que l’administrateur du site a enregistrée pour vous. Nous vous enverrons un lien pour définir votre mot de passe.",
       "forgot.send": "Envoyer le lien",
@@ -946,6 +970,12 @@
       "code.label": "Codice",
       "code.verify": "Verifica",
       "code.again": "Invia un nuovo codice",
+      "code.aria": "Codice, 6 cifre",
+      "code.q": "Non ha ricevuto il codice?",
+      "code.in": "Nuovo invio tra",
+      "code.ok": "Verificato",
+      "code.verifying": "Verifica del codice",
+      "code.ready": "Ora può inviare di nuovo il codice",
       "forgot.title": "Imposta la password",
       "forgot.text": "Inserisca l’indirizzo e-mail che l’amministratore del sito ha registrato per lei. Le invieremo un link per impostare la password.",
       "forgot.send": "Invia il link",
@@ -1271,25 +1301,142 @@
     (state.auth === "better-auth"
       ? authCall("sign-in/email", { email: login.name.value.trim(), password: login.password.value }).then(function (res) { return res.json(); }).then(function (d) {
           if (!d.twoFactorRedirect) return call();
-          login.password.value = ""; screen($("#ne-code")); $("#ne-code").code.focus();
+          login.password.value = ""; screen($("#ne-code")); otp.reset(); $("#ne-code").code.focus();
           sendCode(); return Promise.reject({ code: true });  // the code form takes over
         })
       : call({ action: "login", name: login.name.value, password: login.password.value })).then(function (r) {
       login.password.value = ""; show(r.body.user, r.body);
     }, function (r) { if (!r.code) msg($("#ne-login-msg"), errorOf(r), "error"); }).then(function () { b.disabled = false; });
   });
+  // ---- the code from the e-mail (OTP Input, as in /sprava/): six drawn boxes over one real one-time-code input, so typing,
+  // Backspace, paste and autofill work natively. A red ring glides to the next box and digits pop in; verifying shimmers, a wrong
+  // code shakes and clears, a right one folds into the "Ověřeno" chip; "Poslat nový kód" unlocks after a 30 s countdown.
+  var otp = (function (wrap) {
+    var N = 6, WAIT = 30, input = wrap.querySelector("input"), slots = wrap.querySelector(".otp__slots"), pill = wrap.querySelector(".otp__pill");
+    var live = wrap.querySelector("[aria-live]"), again = wrap.querySelector(".otp__btn"), wait = wrap.querySelector(".otp__wait");
+    var cells = [], code = "", idx = 0, status = "idle", locked = false, errShown = false, focused = false, left = 0, timer = 0;
+    var reduced = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches; };
+    for (var i = 0; i < N; i++) { var c = document.createElement("span"); c.className = "otp__box"; c.style.setProperty("--i", i); cells.push(slots.insertBefore(c, pill)); }
+    var ring = slots.insertBefore(document.createElement("span"), pill); ring.className = "otp__ring"; ring.setAttribute("aria-hidden", "true"); ring.innerHTML = '<span class="otp__caret"></span>';
+    slots.style.setProperty("--n", N);
+    // full-width (１２３) and Arabic-Indic digits count as the digits they are; spaces and dashes of a pasted "482 913" fall away
+    function clean(t) {
+      return String(t || "").normalize("NFKC").replace(/[٠-٩۰-۹]/g, function (d) { return String(d.charCodeAt(0) % 16); }).replace(/\D/g, "").slice(0, N);
+    }
+    function busy() { return status === "verifying" || status === "success"; }
+    function active() { return Math.min(idx, code.length, N - 1); }
+    function select() {  // the real input selects the active digit, so typing replaces it and Backspace removes it
+      if (document.activeElement !== input) return;
+      var a = active(); input.setSelectionRange(a, a < code.length ? a + 1 : a);
+    }
+    function place() {
+      var b = cells[active()];
+      ring.style.width = b.offsetWidth + "px"; ring.style.height = b.offsetHeight + "px"; ring.style.transform = "translate(" + b.offsetLeft + "px," + b.offsetTop + "px)";
+      pill.style.width = (status === "success" ? pill.firstChild.offsetWidth : slots.offsetWidth) + "px";
+    }
+    function draw(before) {
+      var changed = [], first = -1;
+      for (var i = 0; i < N; i++) if ((code[i] || "") !== (before[i] || "")) { changed.push(i); if (first < 0) first = i; }
+      changed.forEach(function (i) {  // each new digit pops in once; a pasted code arrives box after box
+        cells[i].toggleAttribute("data-filled", !!code[i]);
+        cells[i].innerHTML = code[i] ? '<span class="otp__char" style="animation-delay:' + (changed.length > 1 ? (i - first) * 45 : 0) + 'ms">' + code[i] + "</span>" : "";
+      });
+      var ro = busy() || locked;
+      input.readOnly = ro;
+      ring.toggleAttribute("data-show", !busy() && (focused || (code.length > 0 && code.length < N)));
+      ring.firstChild.toggleAttribute("data-show", focused && !code[active()] && !ro);
+      wrap.setAttribute("data-status", status);
+      var err = status === "error" && errShown;
+      wrap.toggleAttribute("data-error", err);
+      if (err) { input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", "ne-otp-msg"); } else { input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby"); }
+      place(); select();
+    }
+    function commit(next, at, user) {
+      var before = code; code = next; input.value = next;
+      idx = Math.max(0, Math.min(at, next.length, N - 1));
+      if (user && errShown && next.length) errShown = false;
+      draw(before);
+      if (user && next.length === N && next !== before) api.onComplete(next);
+    }
+    function count() {  // the resend countdown: "Znovu poslat za 0:24", then the button
+      clearTimeout(timer);
+      wait.hidden = left <= 0; again.hidden = left > 0;
+      wait.lastChild.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+      if (left > 0) timer = setTimeout(function () { left--; if (!left) live.textContent = T("code.ready"); count(); }, 1000);
+    }
+    input.addEventListener("input", function () {
+      if (input.readOnly) { input.value = code; return select(); }
+      var next = clean(input.value), at = clean(input.value.slice(0, input.selectionStart == null ? input.value.length : input.selectionStart)).length;
+      if (next === code) { input.value = code; return select(); }
+      commit(next, at, true);
+    });
+    input.addEventListener("paste", function (e) {
+      e.preventDefault();
+      var t = clean((e.clipboardData || window.clipboardData).getData("text")), a = active();
+      if (input.readOnly || !t) return;
+      if (t.length >= N) return commit(t, N - 1, true);  // a whole code replaces everything; a part is written from the active box on
+      commit((code.slice(0, a) + t + code.slice(a + t.length)).slice(0, N), a + t.length, true);
+    });
+    input.addEventListener("keydown", function (e) {
+      var a = active(), last = Math.min(code.length, N - 1), to = { ArrowLeft: a - 1, ArrowRight: a + 1, Home: 0, End: last, ArrowUp: 0, ArrowDown: last }[e.key];
+      if (to == null || e.shiftKey || e.metaKey) return;
+      e.preventDefault(); idx = Math.max(0, Math.min(to, last)); draw(code);
+    });
+    input.addEventListener("pointerup", function (e) {  // a tap picks the box under it, never beyond the first empty one
+      var i = cells.findIndex(function (b) { return e.clientX < b.getBoundingClientRect().right + 4; });
+      idx = Math.min(i < 0 ? N - 1 : i, code.length, N - 1); requestAnimationFrame(function () { draw(code); });
+    });
+    input.addEventListener("select", function () {  // a native caret move (long press, drag) snaps back to one box
+      var a = active();
+      if (input.selectionStart !== a || input.selectionEnd !== (a < code.length ? a + 1 : a)) select();
+    });
+    input.addEventListener("focus", function () { focused = true; requestAnimationFrame(function () { draw(code); }); });
+    input.addEventListener("blur", function () { focused = false; draw(code); });
+    again.addEventListener("click", function () { left = WAIT; count(); });
+    if (window.ResizeObserver) new ResizeObserver(place).observe(slots);
+    var api = {
+      onComplete: function () {},
+      value: function () { return code; },
+      // a fresh field and countdown each time the code form opens
+      reset: function () {
+        status = "idle"; locked = errShown = false; wrap.removeAttribute("data-clearing");
+        ring.style.transition = "none"; commit("", 0); void ring.offsetWidth; ring.style.transition = "";  // the ring starts on box 1 without gliding there
+        left = WAIT; count();
+      },
+      set: function (s, message) {
+        if (s === status && s !== "error") return;
+        status = s; errShown = s === "error";
+        if (s === "verifying") live.textContent = T("code.verifying");
+        if (s === "success") live.textContent = T("code.ok");
+        again.disabled = busy();
+        if (s === "error") {
+          wrap.querySelector(".otp__msg-text span").textContent = live.textContent = message;
+          // a calm shake, then the wrong code fades out so the next try starts fresh
+          if (!reduced()) slots.animate([{ transform: "none" }, { transform: "translateX(-6px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(2px)" }, { transform: "none" }], { duration: 420, easing: "ease-out" });
+          locked = true;
+          setTimeout(function () { wrap.setAttribute("data-clearing", ""); }, 700);
+          setTimeout(function () { wrap.removeAttribute("data-clearing"); locked = false; commit("", 0); }, 980);
+        }
+        draw(code);
+      }
+    };
+    return api;
+  })($("#ne-otp"));
   // a new device or browser: Better Auth's two-factor plugin e-mails a code; the browser is then trusted for 30 days
   function sendCode() {
     return authCall("two-factor/send-otp").then(function () { msg($("#ne-code-msg"), T("code.sent")); },
       function (r) { msg($("#ne-code-msg"), r.status === 401 || r.status === 400 ? ERR.session : errorOf(r), "error"); });
   }
   $("#ne-code-again").addEventListener("click", sendCode);
+  // all six digits submit themselves (a click, so the button shows it is busy)
+  otp.onComplete = function () { $("#ne-code button[type=submit]").click(); };
   $("#ne-code").addEventListener("submit", function (e) {
-    e.preventDefault(); var f = e.target, b = f.querySelector("button"); b.disabled = true;
-    authCall("two-factor/verify-otp", { code: f.code.value.trim(), trustDevice: true }).then(function () { return call(); }).then(function (r) {
-      f.reset(); msg($("#ne-code-msg")); show(r.body.user, r.body);
-    }, function (r) { msg($("#ne-code-msg"), r.status === 400 || r.status === 401 ? T("code.bad") : errorOf(r), "error"); })
-      .then(function () { b.disabled = false; });
+    e.preventDefault(); var b = e.target.querySelector("button[type=submit]");
+    if (otp.value().length < 6) return otp.set("error", T("code.bad"));
+    b.disabled = true; msg($("#ne-code-msg")); otp.set("verifying");
+    authCall("two-factor/verify-otp", { code: otp.value(), trustDevice: true }).then(function () { return call(); }).then(function (r) {
+      otp.set("success"); setTimeout(function () { b.disabled = false; show(r.body.user, r.body); }, 900);  // "Ověřeno" for a moment
+    }, function (r) { b.disabled = false; otp.set("error", r.status === 400 || r.status === 401 ? T("code.bad") : errorOf(r)); });
   });
   // first sign-in or a forgotten password: a link by e-mail, then a new password here
   $("#ne-forgot-open").addEventListener("click", function () { $("#ne-forgot").email.value = login.name.value.trim(); msg($("#ne-forgot-msg")); screen($("#ne-forgot")); });

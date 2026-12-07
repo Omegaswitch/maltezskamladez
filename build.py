@@ -860,9 +860,13 @@ def render_news_editor():
  <form id="ne-code" class="ne-card" hidden>
   <h2 class="display-s" data-i18n="code.title">Kód z e-mailu</h2>
   <p data-i18n="code.text">Přihlašujete se na tomto zařízení nebo v tomto prohlížeči poprvé. Na váš e-mail jsme poslali šestimístný kód (platí 10 minut).</p>
-  <label class="ne-field"><span data-i18n="code.label">Kód</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{{6}}" maxlength="6" required></label>
+  <div class="ne-field"><span data-i18n="code.label">Kód</span>
+   <div class="otp" id="ne-otp"><div class="otp__slots"><span class="otp__pill" aria-hidden="true"><span class="otp__pill-in"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4 4L18.5 8" pathLength="1"/></svg><span data-i18n="code.ok">Ověřeno</span></span></span><input name="code" class="otp__input" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Kód, 6 číslic" data-i18n-aria="code.aria"></div>
+    <div class="otp__msg"><div><p class="otp__msg-text" id="ne-otp-msg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4.5M12 16h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg><span></span></p></div></div>
+    <p class="otp__resend"><span class="otp__q" data-i18n="code.q">Nepřišel vám kód?</span> <span class="otp__wait"><span data-i18n="code.in">Znovu poslat za</span>&nbsp;<span class="otp__time"></span></span><button type="button" class="otp__btn" id="ne-code-again" data-i18n="code.again">Poslat nový kód</button></p>
+    <span class="visually-hidden" aria-live="polite"></span></div></div>
   <p class="ne-msg" id="ne-code-msg" role="alert" hidden></p>
-  <p><button class="btn" type="submit" data-i18n="code.verify">Ověřit</button> <button type="button" class="link-btn" id="ne-code-again" data-i18n="code.again">Poslat nový kód</button></p>
+  <p><button class="btn" type="submit" data-i18n="code.verify">Ověřit</button></p>
  </form>
  <form id="ne-forgot" class="ne-card" hidden>
   <h2 class="display-s" data-i18n="forgot.title">Nastavení hesla</h2>
