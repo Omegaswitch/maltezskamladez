@@ -16,6 +16,11 @@ const PEOPLE = {
   ota: { id: "u-ota", name: "Ota", role: "editor", twoFactorEnabled: true },
   novy: { id: "u-novy", name: "Nový správce", role: "admin", twoFactorEnabled: false },  // has not switched two-step sign-in on yet
   zakaz: { id: "u-zakaz", name: "Zakázaný", role: "editor", banned: true },
+  // permission boxes (api/_perms.js; the stub has no database, so the boxes come with the person)
+  mladez: { id: "u-mladez", name: "Hlavní Mládeže", role: "admin", perms: ["news.cmm", "news.all", "access.cmm"], twoFactorEnabled: true },
+  mladez2: { id: "u-mladez2", name: "Bez kódu", role: "editor", perms: ["news.cmm", "access.cmm"], twoFactorEnabled: false },
+  hlavni: { id: "u-hlavni", name: "Jen hlavní web", role: "editor", perms: ["news.main", "news.all"], twoFactorEnabled: true },
+  databaze: { id: "u-db", name: "Databáze", role: "admin", perms: ["members.full", "mail"], twoFactorEnabled: true },
 };
 handler.useAuth(async () => ({ api: { getSession: async ({ headers }) => {
   const who = PEOPLE[((headers.get("cookie") || "").match(/(?:^|;\s*)s=(\w+)/) || [])[1]];
@@ -97,6 +102,18 @@ const lastCommit = () => commits[commits.length - 1];
     assert.strictEqual(r.status, 403);
     assert.strictEqual(r.body.error, "2fa");
   }
+
+  // ---- the boxes: news.cmm writes here, news.all = any post; user managers need two-step sign-in; others are sent away
+  const mz = (await call("GET", null, "s=mladez")).body;
+  assert.deepStrictEqual([mz.role, mz.site, mz.perms, mz.elsewhere, mz.needs2fa, mz.features.pin], ["admin", "cmm", ["news.cmm", "news.all", "access.cmm"], null, false, true]);
+  const nocode = (await call("GET", null, "s=mladez2")).body;
+  assert.deepStrictEqual([nocode.role, nocode.needs2fa], ["editor", true], "access.cmm alone also needs two-step sign-in");
+  assert.strictEqual((await call("POST", { action: "load", path: "content/news/2026/11/02/x.html" }, "s=mladez2")).body.error, "2fa");
+  const main = (await call("GET", null, "s=hlavni")).body;
+  assert.strictEqual(main.elsewhere, "https://www.maltezskyrad.cz/pridat-aktualitu/");
+  assert.strictEqual((await call("POST", { action: "upload" }, "s=hlavni")).status, 403);
+  assert.strictEqual((await call("GET", null, "s=databaze")).body.elsewhere, "https://www.maltezskyrad.cz/sprava/");
+  assert.strictEqual((await call("GET", null, "s=databaze", undefined, "/api/news?list=1")).status, 403);
 
   // ---- every change must come from this site's own pages
   assert.strictEqual((await call("POST", { action: "publish" }, A, "https://evil.example")).status, 403);

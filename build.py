@@ -934,14 +934,14 @@ def render_news_editor():
    <p class="ne-msg" id="ne-ses-msg" role="alert" hidden></p>
    <p><button type="button" class="btn ne-small" id="ne-ses-others" data-i18n="ses.others">Odhlásit všechna ostatní zařízení</button></p>
   </section>
-  <p id="ne-users-elsewhere" class="ne-card" hidden><span data-i18n="users.elsewhere">Uživatele přidáváte a jejich přístupy měníte ve Správě → Přístupy (stejné účty jako na hlavním webu).</span> <a href="https://www.maltezskyrad.cz/sprava/#/pristupy" data-i18n="users.elsewhereLink">Ve Správě → Přístupy</a></p>
+  <p id="ne-users-elsewhere" class="ne-card" hidden><span data-i18n="users.elsewhere">Uživatele hlavního webu a Správy přidáváte a jejich oprávnění měníte ve Správě → Přístupy.</span> <a href="https://www.maltezskyrad.cz/sprava/#/pristupy" data-i18n="users.elsewhereLink">Ve Správě → Přístupy</a></p>
   <div id="ne-admin-users" hidden>
    <form id="ne-user-form" class="ne-card">
     <h2 class="display-s" data-i18n="uf.title">Přidat uživatele</h2>
     <label class="ne-field"><span data-i18n="uf.name">Jméno a příjmení</span><input name="name" maxlength="100" required></label>
     <label class="ne-field"><span data-i18n="login.email">E-mail</span><input name="email" type="email" autocomplete="off" required></label>
-    <label class="ne-field"><span data-i18n-html="uf.password">Heslo <small>(nechte prázdné: uživatel dostane e-mailem odkaz a heslo si nastaví sám)</small></span><input name="password" type="text" autocomplete="off" minlength="10"></label>
-    <label class="ne-field"><span data-i18n="uf.role">Role</span><select name="role"><option value="editor" data-i18n="role.editor">Redaktor – píše a upravuje své aktuality</option><option value="admin" data-i18n="role.admin">Správce – upravuje všechny aktuality</option><option value="owner" data-i18n="role.owner">Hlavní správce – navíc přidává a odebírá uživatele</option><option value="members" data-i18n="role.members">Jen členská databáze – bez aktualit</option></select></label>
+    <label class="ne-field"><span data-i18n="uf.role">Role</span><select name="preset"><option value="cmmeditor" data-i18n="role.cmmeditor">Redaktor Mládeže – píše a upravuje své aktuality</option><option value="cmmowner" data-i18n="role.cmmowner">Hlavní správce Mládeže – všechny aktuality a správa uživatelů webu Mládeže</option><option value="custom" data-i18n="role.custom">Vlastní</option></select></label>
+    <fieldset class="ne-field"><legend data-i18n="uf.perms">Oprávnění</legend><div id="ne-uf-perms"></div></fieldset>
     <label class="ne-field"><span data-i18n="uf.lang">Jazyk pozvánky a e-mailů</span><select name="lang"><option value="cs">Čeština</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option></select></label>
     <p class="ne-msg" id="ne-user-msg" role="alert" hidden></p>
     <p><button class="btn" type="submit" data-i18n="uf.add">Přidat</button></p>
