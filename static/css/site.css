@@ -721,6 +721,18 @@ button.btn[disabled]{opacity:.65;cursor:progress}
 .ne-ses b{grid-column:1}
 .ne-ses small{grid-column:1;color:var(--muted)}
 .ne-ses .link-btn{grid-column:2;grid-row:1/3}
+/* Účet a uživatelé: the smaller cards side by side (password on the left, settings and devices on the right), the
+   Users panel full width below; one column on phones */
+#ne-users{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5);margin-top:var(--s5);align-items:start}
+#ne-users>.ne-card,#ne-users>form.ne-card{max-width:none;margin-top:0}
+#ne-admin-users>.ne-card{max-width:none}
+@media (min-width:760px){
+  #ne-users{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ne-pw-form{grid-row:span 2}
+  #ne-users-elsewhere,#ne-admin-users{grid-column:1/-1}  /* hidden ones leave no empty row */
+  #ne-user-form{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;column-gap:var(--s5)}
+  #ne-user-form>h2,#ne-user-form>fieldset,#ne-user-form>p{grid-column:1/-1}
+}
 .ne-user-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s2) var(--s4)}
 .ne .ne-user-acts select{width:auto;min-height:36px;padding:0 var(--s3)}
 .ne-boxes{display:flex;flex-wrap:wrap;gap:0 var(--s4)}
