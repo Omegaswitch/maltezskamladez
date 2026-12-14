@@ -1,17 +1,17 @@
-# Graph Report - mladez-otp  (2026-12-07)
+# Graph Report - mladez  (2026-12-14)
 
 ## Corpus Check
-- 47 files · ~138,603 words
+- 51 files · ~146,063 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 24 file(s) not represented in the graph (top: .woff2 16, (none) 4, .css 2)
+- Unclassified: 21 file(s) not represented in the graph (top: .woff2 16, (none) 3, .ico 1)
 
 ## Summary
-- 1047 nodes · 2069 edges · 57 communities (48 shown, 9 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 86 edges (avg confidence: 0.85)
+- 1084 nodes · 2147 edges · 60 communities (45 shown, 15 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 97 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `12c7b1ff`
+- Built from commit: `4c0f6523`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,12 +19,12 @@
 - news.js
 - news-editor.js
 - i
-- s
+- h
 - Module
 - m
-- b
+- s
 - quill.js
-- rt
+- f
 - rt
 - Components
 - N
@@ -56,7 +56,7 @@
 - package.json
 - Sanitiser
 - site.js
-- _sites.js
+- _perms.js
 - Media
 - lockup
 - Brand compliance report
@@ -70,7 +70,9 @@
 - localized_nav
 - CLAUDE.md
 - _existing
-- unwrap
+- u
+- Z
+- selectItem
 
 ## God Nodes (most connected - your core abstractions)
 1. `i` - 57 edges
@@ -78,8 +80,8 @@
 3. `s` - 42 edges
 4. `o` - 39 edges
 5. `m` - 38 edges
-6. `h()` - 31 edges
-7. `T()` - 30 edges
+6. `T()` - 32 edges
+7. `h()` - 31 edges
 8. `jt()` - 26 edges
 9. `b()` - 23 edges
 10. `publish()` - 20 edges
@@ -99,59 +101,47 @@
 ## Import Cycles
 - None detected.
 
-## Communities (57 total, 9 thin omitted)
+## Communities (60 total, 15 thin omitted)
 
 ### Community 0 - "news.js"
 Cohesion: 0.06
 Nodes (55): ALLOWED, auditEntry(), CATEGORIES, commit(), configured(), contentsPath(), crypto, dropBlocks() (+47 more)
 
 ### Community 1 - "news-editor.js"
-Cohesion: 0.08
-Nodes (79): active(), addCategory(), applyLang(), attachmentRow(), authCall(), authJson(), block(), blocks() (+71 more)
+Cohesion: 0.07
+Nodes (82): active(), addCategory(), applyLang(), attachmentRow(), authCall(), authJson(), block(), blocks() (+74 more)
 
 ### Community 2 - "i"
-Cohesion: 0.05
-Nodes (6): d(), getText(), handleDOM(), handler(), i, U()
-
-### Community 3 - "s"
 Cohesion: 0.06
-Nodes (3): h(), register(), s
+Nodes (4): getText(), handleDOM(), i, U()
 
 ### Community 4 - "Module"
 Cohesion: 0.06
-Nodes (34): Module(), a(), Aa(), bb(), c(), cc(), a(), d() (+26 more)
+Nodes (35): Module(), a(), Aa(), bb(), c(), cc(), a(), d() (+27 more)
 
 ### Community 5 - "m"
-Cohesion: 0.08
-Nodes (7): attachUI(), descendant(), et, getHTML(), m, nt(), query()
-
-### Community 6 - "b"
-Cohesion: 0.17
-Nodes (7): b(), create(), find(), g(), getFormat(), n(), O()
+Cohesion: 0.06
+Nodes (17): attachUI(), b(), create(), descendant(), et, find(), g(), getFormat() (+9 more)
 
 ### Community 7 - "quill.js"
 Cohesion: 0.05
-Nodes (15): copy(), Dt(), emit(), handleCompositionEnd(), handleCompositionStart(), hasNext(), ht(), It() (+7 more)
+Nodes (19): Bt(), copy(), Dt(), emit(), handleCompositionEnd(), handleCompositionStart(), hasNext(), ht() (+11 more)
 
 ### Community 9 - "rt"
-Cohesion: 0.10
-Nodes (5): G, Q, u, X, z()
+Cohesion: 0.09
+Nodes (5): G, Q, rt, X, z()
 
 ### Community 10 - "Components"
 Cohesion: 0.07
 Nodes (27): Buttons, Calendar block, Colors, Components, Content-status bar (preview only), Content-status (preview only), Design System: Česká maltézská mládež, Do: (+19 more)
 
 ### Community 11 - "N"
-Cohesion: 0.10
-Nodes (5): E(), N, q(), R(), w()
+Cohesion: 0.11
+Nodes (4): N, q(), R(), w()
 
 ### Community 12 - "o"
-Cohesion: 0.10
-Nodes (13): applyDelta(), attach(), deleteText(), f, formatLine(), formatText(), insertContents(), insertEmbed() (+5 more)
-
-### Community 13 - "c"
-Cohesion: 0.11
-Nodes (4): c, clone(), j, normalizeNative()
+Cohesion: 0.13
+Nodes (14): applyDelta(), attach(), d(), deleteText(), formatLine(), formatText(), handler(), insertContents() (+6 more)
 
 ### Community 14 - "build.py"
 Cohesion: 0.11
@@ -166,8 +156,8 @@ Cohesion: 0.11
 Nodes (17): runs-on, steps, CI, jobs, build, name, on, pull_request (+9 more)
 
 ### Community 17 - "constructor"
-Cohesion: 0.12
-Nodes (24): A(), build(), buildItem(), buildLabel(), buildOptions(), buildPicker(), close(), constructor() (+16 more)
+Cohesion: 0.15
+Nodes (18): A(), build(), constructor(), focus(), getDelta(), getNativeRange(), getRange(), handleComposition() (+10 more)
 
 ### Community 18 - "import_wp.py"
 Cohesion: 0.24
@@ -182,16 +172,16 @@ Cohesion: 0.14
 Nodes (14): ac, freshPw, HERE_CMM, LOC, NEW_PW, ORIGIN, { plugin, put }, pool (+6 more)
 
 ### Community 21 - "optimize"
-Cohesion: 0.13
-Nodes (14): appendChild(), deleteAt(), descendants(), enforceAllowedChildren(), format(), formatAt(), insertAt(), isolate() (+6 more)
+Cohesion: 0.11
+Nodes (17): appendChild(), clone(), deleteAt(), descendants(), enforceAllowedChildren(), format(), formatAt(), insertAt() (+9 more)
 
 ### Community 22 - "_mail.js"
 Cohesion: 0.24
 Nodes (10): alert(), auth, mail(), brandOf(), button(), esc(), frame(), L (+2 more)
 
 ### Community 23 - "qt"
-Cohesion: 0.09
-Nodes (25): Bt(), Ct(), Et(), F(), Ft(), Gt(), hide(), e() (+17 more)
+Cohesion: 0.10
+Nodes (19): Ct(), Et(), F(), Ft(), Gt(), hide(), jt(), K() (+11 more)
 
 ### Community 25 - "load_news"
 Cohesion: 0.29
@@ -234,7 +224,7 @@ Cohesion: 0.25
 Nodes (7): Build, Calendar and the CSP, Canonical host and the current certificate fault, Deployment, Hosting, Launch checklist, nginx translation
 
 ### Community 37 - "map.js"
-Cohesion: 0.23
+Cohesion: 0.25
 Nodes (9): CRC, crc(), crypto, decode(), encode(), render(), sign(), signed() (+1 more)
 
 ### Community 38 - "package.json"
@@ -249,9 +239,9 @@ Nodes (5): _iframe_label(), make_url_map(), url_map(), sanitise(), Sanitiser
 Cohesion: 0.48
 Nodes (6): go(), load(), pause(), restart(), watch(), watchWidgets()
 
-### Community 41 - "_sites.js"
-Cohesion: 0.32
-Nodes (7): loadAuth(), session(), CHOICES, editorFor(), mayPublish(), SITES, sitesOf()
+### Community 41 - "_perms.js"
+Cohesion: 0.09
+Nodes (32): loadAuth(), session(), ALL, CMM, fromLegacy(), has(), landing(), legacyOf() (+24 more)
 
 ### Community 42 - "Media"
 Cohesion: 0.38
@@ -274,7 +264,7 @@ Cohesion: 0.33
 Nodes (5): Commands, Documentation, Editorial workflow, Where things are, Česká maltézská mládež
 
 ### Community 47 - "_sessions.mjs"
-Cohesion: 0.47
+Cohesion: 0.38
 Nodes (5): device(), LANGS, place(), sessionsPlugin(), SIGN_IN
 
 ### Community 49 - "serve"
@@ -289,27 +279,27 @@ Nodes (3): authHooks(), PATHS, who()
 Cohesion: 0.67
 Nodes (3): _descendants(), side_nav(), walk()
 
-### Community 57 - "unwrap"
-Cohesion: 0.22
-Nodes (4): moveChildren(), replaceWith(), unwrap(), Z
+### Community 59 - "selectItem"
+Cohesion: 0.38
+Nodes (7): buildItem(), buildLabel(), buildOptions(), buildPicker(), close(), escape(), selectItem()
 
 ## Knowledge Gaps
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Module()` connect `Module` to `news.js`?**
-  _High betweenness centrality (0.169) - this node is a cross-community bridge._
+  _High betweenness centrality (0.278) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `Module()` (e.g. with `ac()` and `$b()`) actually correct?**
   _`Module()` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **Should `news.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.06286748077792854 - nodes in this community are weakly interconnected._
-- **Why does `v()` connect `o` to `news-editor.js`, `b`, `quill.js`, `constructor`, `I`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+  _Cohesion score 0.06331976481230213 - nodes in this community are weakly interconnected._
+- **Why does `status()` connect `news-editor.js` to `news.js`?**
+  _High betweenness centrality (0.115) - this node is a cross-community bridge._
 - **Should `news-editor.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.07522774022920953 - nodes in this community are weakly interconnected._
-- **Why does `s` connect `s` to `i`, `m`, `b`, `quill.js`, `rt`, `o`, `optimize`, `qt`, `I`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+  _Cohesion score 0.07305061559507524 - nodes in this community are weakly interconnected._
 - **Should `i` be split into smaller, more focused modules?**
-  _Cohesion score 0.05450733752620545 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05580693815987934 - nodes in this community are weakly interconnected._
+- **Should `h` be split into smaller, more focused modules?**
+  _Cohesion score 0.10666666666666667 - nodes in this community are weakly interconnected._

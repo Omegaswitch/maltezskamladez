@@ -62,6 +62,7 @@
       "ses.here": "toto zařízení",
       "ses.since": "přihlášení {d}",
       "ses.seen": "naposledy {d}",
+      "ses.count": "{n}× přihlášení",
       "ses.none": "Jiná zařízení nejsou přihlášená.",
       "ses.done": "Ostatní zařízení jsou odhlášená.",
       "who.in": "Přihlášen(a):",
@@ -305,6 +306,7 @@
       "ses.here": "this device",
       "ses.since": "signed in {d}",
       "ses.seen": "last active {d}",
+      "ses.count": "{n} sessions",
       "ses.none": "No other devices are signed in.",
       "ses.done": "All other devices have been signed out.",
       "who.in": "Signed in:",
@@ -548,6 +550,7 @@
       "ses.here": "dieses Gerät",
       "ses.since": "angemeldet {d}",
       "ses.seen": "zuletzt aktiv {d}",
+      "ses.count": "{n} Sitzungen",
       "ses.none": "Keine anderen Geräte sind angemeldet.",
       "ses.done": "Alle anderen Geräte wurden abgemeldet.",
       "who.in": "Angemeldet:",
@@ -791,6 +794,7 @@
       "ses.here": "cet appareil",
       "ses.since": "connecté le {d}",
       "ses.seen": "dernière activité {d}",
+      "ses.count": "{n} sessions",
       "ses.none": "Aucun autre appareil n’est connecté.",
       "ses.done": "Tous les autres appareils ont été déconnectés.",
       "who.in": "Connecté(e) :",
@@ -1034,6 +1038,7 @@
       "ses.here": "questo dispositivo",
       "ses.since": "accesso {d}",
       "ses.seen": "ultima attività {d}",
+      "ses.count": "{n} sessioni",
       "ses.none": "Nessun altro dispositivo è connesso.",
       "ses.done": "Tutti gli altri dispositivi sono stati disconnessi.",
       "who.in": "Accesso effettuato:",
@@ -1543,6 +1548,7 @@
     b.addEventListener("click", function () { set(inp.type === "password"); inp.focus(); });
     inp.form.addEventListener("reset", function () { set(false); });
   });
+  var pwRelabel = [];  // the password rule lists and match notes, redrawn when the language changes (applyLang)
   var PW_RULES = [["len", /^.{10,}$/], ["lower", /[a-z]/], ["upper", /[A-Z]/], ["digit", /[0-9]/], ["symbol", /[^A-Za-z0-9\s]/]];
   ["#ne-reset", "#ne-pw-form"].forEach(function (id) {
     var f = $(id), out = document.createElement("p");
@@ -1556,13 +1562,13 @@
       PW_RULES.forEach(function (r) { var ok = r[1].test(v), li = document.createElement("li"); all = all && ok; li.className = ok ? "ok" : "no"; li.textContent = T("pw.r." + r[0]); rules.appendChild(li); });
       f.next.setCustomValidity(all ? "" : T("pw.weak"));
     };
-    rule(); f.next.addEventListener("input", rule); f.addEventListener("reset", function () { setTimeout(rule); });
+    rule(); pwRelabel.push(rule); f.next.addEventListener("input", rule); f.addEventListener("reset", function () { setTimeout(rule); });
     var check = function () {
       var ok = f.confirm.value === f.next.value;
       f.confirm.setCustomValidity(ok ? "" : T("pw.mismatch"));
       out.textContent = f.confirm.value ? T(ok ? "pw.match" : "pw.mismatch") : ""; out.classList.toggle("is-bad", !ok);
     };
-    f.next.addEventListener("input", check); f.confirm.addEventListener("input", check);
+    pwRelabel.push(check); f.next.addEventListener("input", check); f.confirm.addEventListener("input", check);
     f.addEventListener("reset", function () { out.textContent = ""; f.confirm.setCustomValidity(""); });
   });
   var AUTH_ERR = {};
@@ -1593,11 +1599,12 @@
     });
     return box;
   }
-  function inviteBoxes() {
+  function inviteBoxes(keep) {  // keep: redraw in the current language with the same ticks (applyLang)
     var f = $("#ne-user-form"), wrap = $("#ne-uf-perms");
     Array.prototype.forEach.call(f.preset.options, function (o) { o.disabled = !!PRESET[o.value] && !PRESET[o.value].every(held); });
     var draw = function (list) { wrap.innerHTML = ""; wrap.appendChild(boxList(list, false, T("uf.perms"), function (l) { f.preset.value = presetOf(l) || "custom"; })); };
     f.preset.onchange = function () { if (PRESET[f.preset.value]) draw(PRESET[f.preset.value]); };
+    if (keep) return draw(BOXES.filter(function (p) { var c = wrap.querySelector('input[value="' + p + '"]'); return c && c.checked; }));
     f.preset.value = "cmmeditor"; draw(PRESET.cmmeditor);
   }
   $("#ne-user-form").addEventListener("submit", function (e) {
@@ -1627,7 +1634,7 @@
       list.forEach(function (x) {
         var li = document.createElement("li"), b = document.createElement("b"), sm = document.createElement("small");
         b.textContent = x.device + (x.current ? " · " + T("ses.here") : "");
-        sm.textContent = [x.place, x.ip, T("ses.since", { d: when(x.created) }), x.current ? "" : T("ses.seen", { d: when(x.seen) })].filter(Boolean).join(" · ");
+        sm.textContent = [x.place, x.ip, T("ses.since", { d: when(x.created) }), x.current ? "" : T("ses.seen", { d: when(x.seen) }), x.count > 1 ? T("ses.count", { n: x.count }) : ""].filter(Boolean).join(" · ");
         li.append(b, document.createElement("br"), sm);
         if (!x.current) {
           var o = document.createElement("button"); o.type = "button"; o.className = "link-btn"; o.textContent = T("ses.out");
@@ -1636,7 +1643,8 @@
         }
         ul.appendChild(li);
       });
-      $("#ne-ses-others").hidden = list.length < 2;
+      var total = list.reduce(function (n, x) { return n + (x.count || 1); }, 0);  // stale sessions of this browser count as "others" too
+      $("#ne-ses-others").hidden = total < 2;
       msg(m, list.length < 2 ? T("ses.none") : "");
     }, function () { ul.innerHTML = ""; });
   }
@@ -2125,6 +2133,8 @@
     relabel(); dateHint();
     if (posts && !manage.hidden) render();
     if (eventsCache && !events.hidden) renderEvents();
+    pwRelabel.forEach(function (f) { f(); });
+    if (state.owner) inviteBoxes(true);
     if (state.owner && !$("#ne-users").hidden) loadUsers();
     if (!$("#ne-users").hidden) loadSessions();
   }
