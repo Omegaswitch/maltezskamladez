@@ -713,7 +713,7 @@ button.btn[disabled]{opacity:.65;cursor:progress}
 .ne-list-meta{font-size:.82rem;color:var(--muted)}
 .ne-list li.ne-list-empty{display:block;color:var(--muted)}
 /* the people who may sign in: name and e-mail, then rank and actions */
-#ne-user-list li{grid-template-columns:minmax(0,1fr) auto}
+#ne-user-list li{grid-template-columns:minmax(0,1fr);gap:var(--s2)}
 #ne-user-list small{display:block;color:var(--muted)}
 .ne-ses{list-style:none;margin:0 0 16px;padding:0}
 .ne-ses li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px;padding:10px 0;border-bottom:1px solid #e3e3e3}
@@ -723,6 +723,9 @@ button.btn[disabled]{opacity:.65;cursor:progress}
 .ne-ses .link-btn{grid-column:2;grid-row:1/3}
 .ne-user-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s2) var(--s4)}
 .ne .ne-user-acts select{width:auto;min-height:36px;padding:0 var(--s3)}
+.ne-boxes{display:flex;flex-wrap:wrap;gap:0 var(--s4)}
+.ne-boxes .ne-check{min-height:36px}
+#ne-user-list .ne-user-acts{justify-content:flex-start}
 .btn.ne-small{min-height:36px;padding:0 var(--s4);font-size:.9rem}
 .ne-del{color:var(--red-text)}
 .ne-editing{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);background:#e8eef7;color:#1f3a63}

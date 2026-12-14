@@ -94,12 +94,7 @@
       "pwf.submit": "Změnit heslo",
       "uf.title": "Přidat uživatele",
       "uf.name": "Jméno a příjmení",
-      "uf.password": "Heslo <small>(nechte prázdné: uživatel dostane e-mailem odkaz a heslo si nastaví sám)</small>",
       "uf.role": "Role",
-      "role.editor": "Redaktor – píše a upravuje své aktuality; bez členské databáze",
-      "role.admin": "Správce – všechny aktuality a členská databáze; nepřidává ani neupravuje uživatele",
-      "role.owner": "Hlavní správce – smí vše, i přidávat a upravovat uživatele",
-      "role.members": "Jen členská databáze – bez aktualit",
       "uf.lang": "Jazyk pozvánky a e-mailů",
       "uf.add": "Přidat",
       "uf.list": "Uživatelé",
@@ -144,7 +139,7 @@
       "err.forbidden": "Tuto položku může upravit nebo smazat jen ten, kdo ji napsal, nebo správce webu.",
       "err.server": "Něco se nepovedlo na straně serveru. Zkuste to prosím za chvíli znovu.",
       "err.2fa": "Pro tuto akci je potřeba přihlášení s kódem z e-mailu. Odhlaste se a přihlaste znovu.",
-      "users.elsewhere": "Uživatele přidáváte a jejich přístupy měníte ve Správě → Přístupy (stejné účty jako na hlavním webu).",
+      "users.elsewhere": "Uživatele hlavního webu a Správy přidáváte a jejich oprávnění měníte ve Správě → Přístupy.",
       "users.elsewhereLink": "Ve Správě → Přístupy",
       "err.net": "Spojení se nezdařilo. Zkontrolujte připojení k internetu.",
       "who.admin": "správce",
@@ -154,7 +149,6 @@
       "forgot.sent": "Pokud je e-mail zapsaný, přijde na něj během chvíle odkaz (platí 3 dny). Zkontrolujte i nevyžádanou poštu.",
       "reset.done": "Heslo je nastavené. Teď se prosím přihlaste e-mailem a novým heslem.",
       "reset.bad": "Odkaz už neplatí nebo je heslo kratší než 10 znaků.",
-      "uf.pwNoMail": "Heslo <small>(nejméně 10 znaků; sdělte ho osobně – e-maily z webu zatím nejsou nastavené)</small>",
       "pw.wrong": "Současné heslo nesouhlasí.",
       "pw.short": "Heslo je příliš krátké (nejméně 10 znaků).",
       "user.exists": "Uživatel s tímto e-mailem už existuje.",
@@ -165,15 +159,28 @@
       "role.adminN": "Správce",
       "role.editorN": "Redaktor",
       "role.membersN": "Jen členská databáze",
+      "role.directoryN": "Členové",
       "user.you": "(vy)",
-      "user.roleOf": "Role: {name}",
-      "user.rename": "Přejmenovat",
-      "user.renamePrompt": "Jméno a příjmení:",
-      "user.newPw": "Nové heslo",
-      "user.newPwPrompt": "Nové heslo pro {name} (nejméně 10 znaků):",
-      "user.pwDone": "Heslo změněno.",
       "user.remove": "Odebrat",
-      "user.removeAsk": "Odebrat uživatele {name}? Jeho aktuality zůstanou.",
+      "user.removeAsk": "Odebrat přístup uživateli {name}? Účet se zablokuje a odhlásí; přístup lze později vrátit. Jeho aktuality zůstanou.",
+      "uf.perms": "Oprávnění",
+      "role.cmmeditor": "Redaktor Mládeže – píše a upravuje své aktuality",
+      "role.cmmowner": "Hlavní správce Mládeže – všechny aktuality a správa uživatelů webu Mládeže",
+      "role.custom": "Vlastní",
+      "role.cmmeditorN": "Redaktor Mládeže",
+      "role.cmmownerN": "Hlavní správce Mládeže",
+      "role.customN": "Vlastní",
+      "perm.news.cmm": "Píše aktuality",
+      "perm.news.all": "Upravuje i aktuality ostatních",
+      "perm.access.cmm": "Spravuje uživatele",
+      "user.resend": "Poslat pozvánku znovu",
+      "user.resent": "Pozvánka odeslána znovu: {email}",
+      "user.restore": "Vrátit přístup",
+      "user.removed": "bez přístupu",
+      "user.saved": "Uloženo: {name}",
+      "user.last": "Nelze: je to poslední, kdo může spravovat uživatele.",
+      "user.notYours": "Upravit nemůžete (má oprávnění mimo web Mládeže).",
+      "user.boxesOf": "Oprávnění: {name}",
       "user.loadFail": "Seznam se nepodařilo načíst.",
       "list.edit": "Upravit",
       "list.del": "Smazat",
@@ -330,12 +337,7 @@
       "pwf.submit": "Change password",
       "uf.title": "Add a user",
       "uf.name": "Full name",
-      "uf.password": "Password <small>(leave empty: the user receives a link by e-mail and sets the password themselves)</small>",
       "uf.role": "Role",
-      "role.editor": "Editor – writes and edits their own news; no member database",
-      "role.admin": "Administrator – all news and the member database; does not add or edit users",
-      "role.owner": "Chief administrator – may do everything, including adding and editing users",
-      "role.members": "Member database only – no news",
       "uf.lang": "Language of the invitation and e-mails",
       "uf.add": "Add",
       "uf.list": "Users",
@@ -380,7 +382,7 @@
       "err.forbidden": "Only the person who wrote this item or the website administrator can edit or delete it.",
       "err.server": "Something went wrong on the server. Please try again in a moment.",
       "err.2fa": "This needs a sign-in with a code from your e-mail. Please sign out and sign in again.",
-      "users.elsewhere": "Users are added and their access changed in the administration → Access (the same accounts as on the main website).",
+      "users.elsewhere": "Users of the main website and the administration are added and their permissions changed in the administration → Access.",
       "users.elsewhereLink": "Administration → Access",
       "err.net": "The connection failed. Please check your internet connection.",
       "who.admin": "administrator",
@@ -390,7 +392,6 @@
       "forgot.sent": "If the e-mail address is registered, a link will arrive shortly (valid for 3 days). Also check your spam folder.",
       "reset.done": "The password has been set. Please now sign in with your e-mail and the new password.",
       "reset.bad": "The link is no longer valid or the password is shorter than 10 characters.",
-      "uf.pwNoMail": "Password <small>(at least 10 characters; tell it to the person directly – e-mails from the website are not set up yet)</small>",
       "pw.wrong": "The current password is incorrect.",
       "pw.short": "The password is too short (at least 10 characters).",
       "user.exists": "A user with this e-mail address already exists.",
@@ -401,15 +402,28 @@
       "role.adminN": "Administrator",
       "role.editorN": "Editor",
       "role.membersN": "Member database only",
+      "role.directoryN": "Members",
       "user.you": "(you)",
-      "user.roleOf": "Role: {name}",
-      "user.rename": "Rename",
-      "user.renamePrompt": "Full name:",
-      "user.newPw": "New password",
-      "user.newPwPrompt": "New password for {name} (at least 10 characters):",
-      "user.pwDone": "Password changed.",
       "user.remove": "Remove",
-      "user.removeAsk": "Remove the user {name}? Their news items will remain.",
+      "user.removeAsk": "Remove access for {name}? The account is blocked and signed out; access can be given again later. Their news items will remain.",
+      "uf.perms": "Permissions",
+      "role.cmmeditor": "Youth editor – writes and edits their own news",
+      "role.cmmowner": "Youth chief administrator – all news and the users of the Youth website",
+      "role.custom": "Custom",
+      "role.cmmeditorN": "Editor – Czech Maltese Youth",
+      "role.cmmownerN": "Chief administrator – Czech Maltese Youth",
+      "role.customN": "Custom",
+      "perm.news.cmm": "Writes news",
+      "perm.news.all": "Also edits other people’s news",
+      "perm.access.cmm": "Manages users",
+      "user.resend": "Resend invitation",
+      "user.resent": "Invitation sent again: {email}",
+      "user.restore": "Give access again",
+      "user.removed": "no access",
+      "user.saved": "Saved: {name}",
+      "user.last": "Not possible: this is the last person who can manage users.",
+      "user.notYours": "You cannot change this user (they have permissions outside the Youth website).",
+      "user.boxesOf": "Permissions: {name}",
       "user.loadFail": "The list could not be loaded.",
       "list.edit": "Edit",
       "list.del": "Delete",
@@ -566,12 +580,7 @@
       "pwf.submit": "Passwort ändern",
       "uf.title": "Benutzer hinzufügen",
       "uf.name": "Vor- und Nachname",
-      "uf.password": "Passwort <small>(leer lassen: Der Benutzer erhält einen Link per E-Mail und legt das Passwort selbst fest)</small>",
       "uf.role": "Rolle",
-      "role.editor": "Redakteur – verfasst und bearbeitet eigene Meldungen; ohne Mitgliederdatenbank",
-      "role.admin": "Verwalter – alle Meldungen und die Mitgliederdatenbank; fügt keine Benutzer hinzu und bearbeitet sie nicht",
-      "role.owner": "Hauptverwalter – darf alles, auch Benutzer hinzufügen und bearbeiten",
-      "role.members": "Nur Mitgliederdatenbank – ohne Meldungen",
       "uf.lang": "Sprache der Einladung und der E-Mails",
       "uf.add": "Hinzufügen",
       "uf.list": "Benutzer",
@@ -616,7 +625,7 @@
       "err.forbidden": "Diesen Eintrag kann nur bearbeiten oder löschen, wer ihn verfasst hat, oder der Website-Verwalter.",
       "err.server": "Auf dem Server ist etwas schiefgelaufen. Bitte versuchen Sie es gleich noch einmal.",
       "err.2fa": "Dafür ist eine Anmeldung mit einem Code aus der E-Mail nötig. Bitte melden Sie sich ab und erneut an.",
-      "users.elsewhere": "Benutzer werden in der Verwaltung → Zugänge hinzugefügt und geändert (dieselben Konten wie auf der Hauptwebsite).",
+      "users.elsewhere": "Benutzer der Hauptwebsite und der Verwaltung werden in der Verwaltung → Zugänge hinzugefügt und ihre Berechtigungen geändert.",
       "users.elsewhereLink": "Verwaltung → Zugänge",
       "err.net": "Die Verbindung ist fehlgeschlagen. Bitte prüfen Sie Ihre Internetverbindung.",
       "who.admin": "Verwalter",
@@ -626,7 +635,6 @@
       "forgot.sent": "Ist die E-Mail-Adresse eingetragen, kommt gleich ein Link an (3 Tage gültig). Prüfen Sie auch den Spam-Ordner.",
       "reset.done": "Das Passwort ist festgelegt. Bitte melden Sie sich jetzt mit E-Mail und neuem Passwort an.",
       "reset.bad": "Der Link ist nicht mehr gültig oder das Passwort hat weniger als 10 Zeichen.",
-      "uf.pwNoMail": "Passwort <small>(mindestens 10 Zeichen; teilen Sie es persönlich mit – E-Mails der Website sind noch nicht eingerichtet)</small>",
       "pw.wrong": "Das aktuelle Passwort stimmt nicht.",
       "pw.short": "Das Passwort ist zu kurz (mindestens 10 Zeichen).",
       "user.exists": "Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.",
@@ -637,15 +645,28 @@
       "role.adminN": "Verwalter",
       "role.editorN": "Redakteur",
       "role.membersN": "Nur Mitgliederdatenbank",
+      "role.directoryN": "Mitglieder",
       "user.you": "(Sie)",
-      "user.roleOf": "Rolle: {name}",
-      "user.rename": "Umbenennen",
-      "user.renamePrompt": "Vor- und Nachname:",
-      "user.newPw": "Neues Passwort",
-      "user.newPwPrompt": "Neues Passwort für {name} (mindestens 10 Zeichen):",
-      "user.pwDone": "Passwort geändert.",
       "user.remove": "Entfernen",
-      "user.removeAsk": "Benutzer {name} entfernen? Seine Meldungen bleiben erhalten.",
+      "user.removeAsk": "{name} den Zugang entziehen? Das Konto wird gesperrt und abgemeldet; der Zugang kann später wiederhergestellt werden. Seine Meldungen bleiben erhalten.",
+      "uf.perms": "Berechtigungen",
+      "role.cmmeditor": "Redakteur der Jugend – verfasst und bearbeitet eigene Meldungen",
+      "role.cmmowner": "Hauptverwalter der Jugend – alle Meldungen und die Benutzer der Website der Jugend",
+      "role.custom": "Benutzerdefiniert",
+      "role.cmmeditorN": "Redakteur – Tschechische Malteserjugend",
+      "role.cmmownerN": "Hauptverwalter – Tschechische Malteserjugend",
+      "role.customN": "Benutzerdefiniert",
+      "perm.news.cmm": "Verfasst Meldungen",
+      "perm.news.all": "Bearbeitet auch Meldungen anderer",
+      "perm.access.cmm": "Verwaltet Benutzer",
+      "user.resend": "Einladung erneut senden",
+      "user.resent": "Einladung erneut gesendet: {email}",
+      "user.restore": "Zugang wiederherstellen",
+      "user.removed": "kein Zugang",
+      "user.saved": "Gespeichert: {name}",
+      "user.last": "Nicht möglich: dies ist die letzte Person, die Benutzer verwalten kann.",
+      "user.notYours": "Sie können diesen Benutzer nicht ändern (er hat Berechtigungen außerhalb der Website der Jugend).",
+      "user.boxesOf": "Berechtigungen: {name}",
       "user.loadFail": "Die Liste konnte nicht geladen werden.",
       "list.edit": "Bearbeiten",
       "list.del": "Löschen",
@@ -802,12 +823,7 @@
       "pwf.submit": "Changer le mot de passe",
       "uf.title": "Ajouter un utilisateur",
       "uf.name": "Prénom et nom",
-      "uf.password": "Mot de passe <small>(laissez vide : l’utilisateur reçoit un lien par e-mail et définit lui-même le mot de passe)</small>",
       "uf.role": "Rôle",
-      "role.editor": "Rédacteur – rédige et modifie ses propres actualités ; sans base des membres",
-      "role.admin": "Administrateur – toutes les actualités et la base des membres ; n’ajoute ni ne modifie d’utilisateurs",
-      "role.owner": "Administrateur principal – peut tout faire, y compris ajouter et modifier des utilisateurs",
-      "role.members": "Base des membres uniquement – sans actualités",
       "uf.lang": "Langue de l’invitation et des e-mails",
       "uf.add": "Ajouter",
       "uf.list": "Utilisateurs",
@@ -852,7 +868,7 @@
       "err.forbidden": "Seule la personne qui a rédigé cet élément ou l’administrateur du site peut le modifier ou le supprimer.",
       "err.server": "Un problème est survenu côté serveur. Veuillez réessayer dans un instant.",
       "err.2fa": "Cette action demande une connexion avec un code reçu par e-mail. Déconnectez-vous et reconnectez-vous.",
-      "users.elsewhere": "Les utilisateurs s’ajoutent et leurs accès se modifient dans l’administration → Accès (les mêmes comptes que sur le site principal).",
+      "users.elsewhere": "Les utilisateurs du site principal et de l’administration s’ajoutent et leurs autorisations se modifient dans l’administration → Accès.",
       "users.elsewhereLink": "Administration → Accès",
       "err.net": "La connexion a échoué. Veuillez vérifier votre connexion internet.",
       "who.admin": "administrateur",
@@ -862,7 +878,6 @@
       "forgot.sent": "Si l’adresse e-mail est enregistrée, un lien vous parviendra dans un instant (valable 3 jours). Vérifiez aussi vos courriers indésirables.",
       "reset.done": "Le mot de passe est défini. Veuillez maintenant vous connecter avec votre e-mail et le nouveau mot de passe.",
       "reset.bad": "Le lien n’est plus valable ou le mot de passe compte moins de 10 caractères.",
-      "uf.pwNoMail": "Mot de passe <small>(10 caractères au minimum ; communiquez-le en personne – les e-mails du site ne sont pas encore configurés)</small>",
       "pw.wrong": "Le mot de passe actuel est incorrect.",
       "pw.short": "Le mot de passe est trop court (10 caractères au minimum).",
       "user.exists": "Un utilisateur avec cette adresse e-mail existe déjà.",
@@ -873,15 +888,28 @@
       "role.adminN": "Administrateur",
       "role.editorN": "Rédacteur",
       "role.membersN": "Base des membres uniquement",
+      "role.directoryN": "Membres",
       "user.you": "(vous)",
-      "user.roleOf": "Rôle : {name}",
-      "user.rename": "Renommer",
-      "user.renamePrompt": "Prénom et nom :",
-      "user.newPw": "Nouveau mot de passe",
-      "user.newPwPrompt": "Nouveau mot de passe pour {name} (10 caractères au minimum) :",
-      "user.pwDone": "Mot de passe modifié.",
       "user.remove": "Retirer",
-      "user.removeAsk": "Retirer l’utilisateur {name} ? Ses actualités sont conservées.",
+      "user.removeAsk": "Retirer l’accès à {name} ? Le compte est bloqué et déconnecté ; l’accès peut être rétabli plus tard. Ses actualités sont conservées.",
+      "uf.perms": "Autorisations",
+      "role.cmmeditor": "Rédacteur de la Jeunesse – rédige et modifie ses propres actualités",
+      "role.cmmowner": "Administrateur principal de la Jeunesse – toutes les actualités et les utilisateurs du site de la Jeunesse",
+      "role.custom": "Personnalisé",
+      "role.cmmeditorN": "Rédacteur – Jeunesse maltaise tchèque",
+      "role.cmmownerN": "Administrateur principal – Jeunesse maltaise tchèque",
+      "role.customN": "Personnalisé",
+      "perm.news.cmm": "Rédige des actualités",
+      "perm.news.all": "Modifie aussi les actualités des autres",
+      "perm.access.cmm": "Gère les utilisateurs",
+      "user.resend": "Renvoyer l’invitation",
+      "user.resent": "Invitation renvoyée : {email}",
+      "user.restore": "Rétablir l’accès",
+      "user.removed": "sans accès",
+      "user.saved": "Enregistré : {name}",
+      "user.last": "Impossible : c’est la dernière personne qui peut gérer les utilisateurs.",
+      "user.notYours": "Vous ne pouvez pas modifier cet utilisateur (il a des autorisations hors du site de la Jeunesse).",
+      "user.boxesOf": "Autorisations : {name}",
       "user.loadFail": "La liste n’a pas pu être chargée.",
       "list.edit": "Modifier",
       "list.del": "Supprimer",
@@ -1038,12 +1066,7 @@
       "pwf.submit": "Cambia la password",
       "uf.title": "Aggiungi un utente",
       "uf.name": "Nome e cognome",
-      "uf.password": "Password <small>(lasci vuoto: l’utente riceve un link via e-mail e imposta da sé la password)</small>",
       "uf.role": "Ruolo",
-      "role.editor": "Redattore – scrive e modifica le proprie notizie; senza elenco dei membri",
-      "role.admin": "Amministratore – tutte le notizie e l’elenco dei membri; non aggiunge né modifica utenti",
-      "role.owner": "Amministratore principale – può fare tutto, anche aggiungere e modificare utenti",
-      "role.members": "Solo elenco dei membri – senza notizie",
       "uf.lang": "Lingua dell’invito e delle e-mail",
       "uf.add": "Aggiungi",
       "uf.list": "Utenti",
@@ -1088,7 +1111,7 @@
       "err.forbidden": "Solo chi ha scritto questo elemento o l’amministratore del sito può modificarlo o eliminarlo.",
       "err.server": "Si è verificato un problema sul server. La preghiamo di riprovare tra poco.",
       "err.2fa": "Per questa azione serve l’accesso con un codice ricevuto via e-mail. Si disconnetta e acceda di nuovo.",
-      "users.elsewhere": "Gli utenti si aggiungono e i loro accessi si modificano nell’amministrazione → Accessi (gli stessi account del sito principale).",
+      "users.elsewhere": "Gli utenti del sito principale e dell’amministrazione si aggiungono e le loro autorizzazioni si modificano nell’amministrazione → Accessi.",
       "users.elsewhereLink": "Amministrazione → Accessi",
       "err.net": "Connessione non riuscita. Verifichi la connessione a Internet.",
       "who.admin": "amministratore",
@@ -1098,7 +1121,6 @@
       "forgot.sent": "Se l’indirizzo e-mail è registrato, tra poco arriverà un link (valido 3 giorni). Controlli anche la posta indesiderata.",
       "reset.done": "La password è impostata. Ora acceda con l’e-mail e la nuova password.",
       "reset.bad": "Il link non è più valido o la password ha meno di 10 caratteri.",
-      "uf.pwNoMail": "Password <small>(almeno 10 caratteri; la comunichi di persona – le e-mail del sito non sono ancora configurate)</small>",
       "pw.wrong": "La password attuale non è corretta.",
       "pw.short": "La password è troppo corta (almeno 10 caratteri).",
       "user.exists": "Esiste già un utente con questo indirizzo e-mail.",
@@ -1109,15 +1131,28 @@
       "role.adminN": "Amministratore",
       "role.editorN": "Redattore",
       "role.membersN": "Solo elenco dei membri",
+      "role.directoryN": "Membri",
       "user.you": "(lei)",
-      "user.roleOf": "Ruolo: {name}",
-      "user.rename": "Rinomina",
-      "user.renamePrompt": "Nome e cognome:",
-      "user.newPw": "Nuova password",
-      "user.newPwPrompt": "Nuova password per {name} (almeno 10 caratteri):",
-      "user.pwDone": "Password cambiata.",
       "user.remove": "Rimuovi",
-      "user.removeAsk": "Rimuovere l’utente {name}? Le sue notizie restano.",
+      "user.removeAsk": "Togliere l’accesso a {name}? L’account viene bloccato e disconnesso; l’accesso si può ripristinare più tardi. Le sue notizie restano.",
+      "uf.perms": "Autorizzazioni",
+      "role.cmmeditor": "Redattore della Gioventù – scrive e modifica le proprie notizie",
+      "role.cmmowner": "Amministratore principale della Gioventù – tutte le notizie e gli utenti del sito della Gioventù",
+      "role.custom": "Personalizzato",
+      "role.cmmeditorN": "Redattore – Gioventù maltese ceca",
+      "role.cmmownerN": "Amministratore principale – Gioventù maltese ceca",
+      "role.customN": "Personalizzato",
+      "perm.news.cmm": "Scrive notizie",
+      "perm.news.all": "Modifica anche le notizie altrui",
+      "perm.access.cmm": "Gestisce gli utenti",
+      "user.resend": "Invia di nuovo l’invito",
+      "user.resent": "Invito inviato di nuovo: {email}",
+      "user.restore": "Ripristina l’accesso",
+      "user.removed": "senza accesso",
+      "user.saved": "Salvato: {name}",
+      "user.last": "Impossibile: è l’ultima persona che può gestire gli utenti.",
+      "user.notYours": "Non può modificare questo utente (ha autorizzazioni fuori dal sito della Gioventù).",
+      "user.boxesOf": "Autorizzazioni: {name}",
       "user.loadFail": "Impossibile caricare l’elenco.",
       "list.edit": "Modifica",
       "list.del": "Elimina",
@@ -1260,7 +1295,7 @@
   function show(user, info) {
     screen(user ? null : login); app.hidden = !user; done.hidden = true;
     if (!user) return;
-    if (info && info.role === "members") return location.replace("/sprava/");  // member database only
+    if (info && (info.role === "members" || info.role === "directory")) return location.replace("/sprava/");  // member database only
     if (info && info.elsewhere) return location.replace(info.elsewhere);  // publishes only on the other site (api/_sites.js)
     state.user = user;
     if (info) {
@@ -1270,11 +1305,14 @@
     setWho(user);
     $("#ne-pin-field").hidden = !state.features.pin;
     $("#ne-tab-events").hidden = !state.features.events;
-    $("#ne-tab-users").hidden = state.auth !== "better-auth"; state.owner = !!(info && info.owner); state.list = info && info.list;
-    // a site that shares the main site's accounts (Česká maltézská mládež): people are added in /sprava/ → Přístupy
-    if (info && info.manageUsersAt) { state.owner = false; $("#ne-users-elsewhere").hidden = !info.owner; $("#ne-users-elsewhere a").href = info.manageUsersAt; }
+    $("#ne-tab-users").hidden = state.auth !== "better-auth"; state.list = info && info.list;
+    // who manages people (api/_perms.js boxes): access.main in /sprava/ → Přístupy (the link), access.cmm here on the Mládež website (the panel, api/team.js)
+    var perms = (info && info.perms) || [];
+    state.owner = !!info && info.site === "cmm" && perms.indexOf("access.cmm") >= 0; state.mine = perms;
+    $("#ne-users-elsewhere").hidden = perms.indexOf("access.main") < 0;
+    if (info && info.manageUsersAt) $("#ne-users-elsewhere a").href = info.manageUsersAt;
     $("#ne-admin-users").hidden = !state.owner;
-    if (info && !info.mail) { var pw = $("#ne-user-form").password; pw.required = true; pw.previousElementSibling.setAttribute("data-i18n-html", "uf.pwNoMail"); applyLang(); }
+    if (state.owner) inviteBoxes();
     fetch("/api/members?action=me", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
       $("#ne-sprava").hidden = !(m && m.access);  // only on the main site, which has the member database
     }, function () {});
@@ -1535,16 +1573,42 @@
     authJson("change-password", { currentPassword: f.current.value, newPassword: f.next.value, revokeOtherSessions: true })
       .then(function () { f.reset(); msg(m, T("pw.changed")); }, function (er) { msg(m, authErr(er), "error"); });
   });
+  // ---- people of the Mládež website (api/team.js with scope=cmm: Mládež news boxes only; the server checks every change)
+  var BOXES = ["news.cmm", "news.all", "access.cmm"], PRESET = { cmmeditor: ["news.cmm"], cmmowner: ["news.cmm", "news.all", "access.cmm"] };
+  function teamJson(action, data) {
+    return busy(fetch("/api/team/?action=" + action + "&scope=cmm", data ? { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : { credentials: "same-origin" }))
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return r.ok ? b : Promise.reject(b.error || r.status); }); });
+  }
+  var teamErr = function (e) { return e === "exists" ? T("user.exists") : e === "last" ? T("user.last") : e === "forbidden" ? T("user.notYours") : ERR[e] || ERR.server; };
+  var presetOf = function (p) { for (var k in PRESET) if (PRESET[k].length === p.length && PRESET[k].every(function (x) { return p.indexOf(x) >= 0; })) return k; return null; };
+  var held = function (p) { return (state.mine || []).indexOf(p) >= 0; };
+  // the three boxes as checkboxes; only those the signed-in person holds can be ticked
+  function boxList(value, disabled, label, onChange) {
+    var box = document.createElement("span"); box.className = "ne-boxes"; box.setAttribute("role", "group"); box.setAttribute("aria-label", label);
+    BOXES.forEach(function (p) {
+      var l = document.createElement("label"), c = document.createElement("input"), t = document.createElement("span");
+      l.className = "ne-check"; c.type = "checkbox"; c.value = p; c.checked = value.indexOf(p) >= 0; c.disabled = disabled || !held(p); t.textContent = T("perm." + p);
+      c.onchange = function () { onChange(BOXES.filter(function (x) { return box.querySelector('input[value="' + x + '"]').checked; }), c); };
+      l.append(c, " ", t); box.appendChild(l);
+    });
+    return box;
+  }
+  function inviteBoxes() {
+    var f = $("#ne-user-form"), wrap = $("#ne-uf-perms");
+    Array.prototype.forEach.call(f.preset.options, function (o) { o.disabled = !!PRESET[o.value] && !PRESET[o.value].every(held); });
+    var draw = function (list) { wrap.innerHTML = ""; wrap.appendChild(boxList(list, false, T("uf.perms"), function (l) { f.preset.value = presetOf(l) || "custom"; })); };
+    f.preset.onchange = function () { if (PRESET[f.preset.value]) draw(PRESET[f.preset.value]); };
+    f.preset.value = "cmmeditor"; draw(PRESET.cmmeditor);
+  }
   $("#ne-user-form").addEventListener("submit", function (e) {
-    e.preventDefault(); var f = e.target, m = $("#ne-user-msg");
-    var email = f.email.value.trim().toLowerCase(), pw = f.password.value, body = { name: f.name.value.trim(), email: email, role: f.role.value, data: { lang: f.lang.value } };
-    if (pw) body.password = pw;  // without one, the new person sets it from the link we e-mail
-    authJson("admin/create-user", body)
-      .then(function () { return pw ? null : authJson("request-password-reset", { email: email, redirectTo: location.origin + location.pathname }); })
-      .then(function () { msg(m, T("user.added", { email: email }) + (pw ? "" : T("user.linkSent"))); f.reset(); loadUsers(); }, function (er) { msg(m, authErr(er), "error"); });
+    e.preventDefault(); var f = e.target, m = $("#ne-user-msg"), email = f.email.value.trim().toLowerCase();
+    var perms = BOXES.filter(function (p) { var c = f.querySelector('#ne-uf-perms input[value="' + p + '"]'); return c && c.checked; });
+    if (!perms.length) return msg(m, T("user.notYours"), "error");
+    teamJson("invite", { name: f.name.value.trim(), email: email, lang: f.lang.value, perms: perms })
+      .then(function () { msg(m, T("user.added", { email: email }) + T("user.linkSent")); f.reset(); inviteBoxes(); loadUsers(); }, function (er) { msg(m, teamErr(er), "error"); });
   });
-  var RANK = ["owner", "admin", "editor", "members"], RANK_NAME = {};
-  RANK.forEach(function (k) { Object.defineProperty(RANK_NAME, k, { get: function () { return T("role." + k + "N"); } }); });
+  var RANK = ["owner", "admin", "editor", "members", "directory", "cmmowner", "cmmeditor"], RANK_NAME = {};
+  RANK.concat("custom").forEach(function (k) { Object.defineProperty(RANK_NAME, k, { get: function () { return T("role." + k + "N"); } }); });
   // Nastavení (api/_sessions.mjs /my-settings): own language (also for the e-mails the website sends) and the new-address alert
   function loadSettings() {
     authJson("my-settings").then(function (d) { $("#ne-set-lang").value = d.lang; $("#ne-set-alerts").checked = d.newIpAlerts !== false; }, function () {});
@@ -1581,28 +1645,23 @@
   });
   function loadUsers() {
     var ul = $("#ne-user-list"), done = waiting(ul);
-    authJson("admin/list-users?limit=200").then(function (r) {
-      ul.innerHTML = "";
-      var rank = function (u) { var k = RANK.indexOf(u.role); return k < 0 ? RANK.length : k; };
-      (r.users || []).sort(function (a, b) { return rank(a) - rank(b) || a.name.localeCompare(b.name, "cs"); }).forEach(function (u) {
-        var li = document.createElement("li"), me = u.name === state.user, acts = document.createElement("span");
+    teamJson("users").then(function (r) {
+      ul.innerHTML = ""; state.mine = r.me.perms;
+      r.users.sort(function (a, b) { return (a.removed - b.removed) || a.name.localeCompare(b.name, "cs"); }).forEach(function (u) {
+        var li = document.createElement("li"), acts = document.createElement("span");
         li.innerHTML = "<span><b></b> <small></small></span>"; acts.className = "ne-user-acts";
-        li.querySelector("b").textContent = u.name; li.querySelector("small").textContent = u.email + (me ? " · " + (RANK_NAME[u.role] || u.role) + " " + T("user.you") : "");
+        li.querySelector("b").textContent = u.name;
+        li.querySelector("small").textContent = [u.email, u.removed ? T("user.removed") : RANK_NAME[u.preset || "custom"], u.self ? T("user.you") : ""].filter(Boolean).join(" · ");
         var link = function (text, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "link-btn"; b.textContent = text; b.onclick = fn; acts.appendChild(b); };
-        var fail = function (er) { alert(authErr(er)); loadUsers(); };
-        if (!me) {  // nobody changes their own rank or removes themselves, so one main administrator always remains
-          var sel = document.createElement("select"); sel.setAttribute("aria-label", T("user.roleOf", { name: u.name }));
-          RANK.forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = RANK_NAME[k]; o.selected = k === u.role; sel.appendChild(o); });
-          sel.onchange = function () { authJson("admin/set-role", { userId: u.id, role: sel.value }).then(loadUsers, fail); };
-          acts.appendChild(sel);
-        }
-        link(T("user.rename"), function () {
-          var name = (prompt(T("user.renamePrompt"), u.name) || "").trim().slice(0, 100);
-          if (name && name !== u.name) authJson("admin/update-user", { userId: u.id, data: { name: name } }).then(function () { if (me) location.reload(); else loadUsers(); }, fail);
-        });
-        if (!me) {
-          link(T("user.newPw"), function () { var pw = prompt(T("user.newPwPrompt", { name: u.name })); if (pw) authJson("admin/set-user-password", { userId: u.id, newPassword: pw }).then(function () { alert(T("user.pwDone")); }, function (er) { alert(authErr(er)); }); });
-          link(T("user.remove"), function () { if (confirm(T("user.removeAsk", { name: u.name }))) authJson("admin/remove-user", { userId: u.id }).then(loadUsers, fail); });
+        var fail = function (er) { alert(teamErr(er)); loadUsers(); };
+        if (u.removed) { if (u.editable) link(T("user.restore"), function () { teamJson("set", { userId: u.id, perms: ["news.cmm"] }).then(loadUsers, fail); }); }
+        else {
+          acts.appendChild(boxList(u.perms, !u.editable, T("user.boxesOf", { name: u.name }), function (list, c) {
+            if (!list.length) { c.checked = true; return; }  // no boxes at all is "remove"
+            teamJson("set", { userId: u.id, perms: list }).then(function () { msg($("#ne-user-msg"), T("user.saved", { name: u.name })); loadUsers(); }, fail);
+          }));
+          if (u.editable) link(T("user.resend"), function () { teamJson("resend", { userId: u.id }).then(function () { alert(T("user.resent", { email: u.email })); }, fail); });
+          if (u.editable && !u.self) link(T("user.remove"), function () { if (confirm(T("user.removeAsk", { name: u.name }))) teamJson("remove", { userId: u.id }).then(loadUsers, fail); });
         }
         li.appendChild(acts); ul.appendChild(li);
       });
