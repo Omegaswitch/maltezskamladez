@@ -372,7 +372,7 @@ html:not(.js) .cal-widget .cal-fallback{display:block;padding:var(--s5)}
 .content-status--approval{background:#fde4e2;color:#7a1410}
 .content-status--verified{background:#e5f2e8;color:#1d4d2b}
 
-.prose{max-width:68ch;display:grid;gap:1.05em;font-size:1.0625rem}
+.prose{display:grid;gap:1.05em;font-size:1.0625rem}
 .prose h2{font:500 1.6rem/1.2 var(--display);margin-top:.9em}
 .prose h3{font:600 1.1rem/1.35 var(--ui);margin-top:.6em}
 .prose h4{font:600 1rem/1.4 var(--ui)}
