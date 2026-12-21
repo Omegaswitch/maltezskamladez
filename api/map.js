@@ -64,7 +64,7 @@ async function render(lat, lon) {
   const jobs = [];
   for (let ty = Math.floor(top / 256); ty <= Math.floor((top + H - 1) / 256); ty++)
     for (let tx = Math.floor(left / 256); tx <= Math.floor((left + W - 1) / 256); tx++) jobs.push((async () => {
-      const r = await fetch(`https://${"abcd"[(tx + ty) & 3]}.basemaps.cartocdn.com/light_all/${Z}/${tx}/${ty}.png`, { headers: { "User-Agent": "maltezskyrad.cz sign-in alert map" } });
+      const r = await fetch(`https://${"abcd"[(tx + ty) & 3]}.basemaps.cartocdn.com/light_all/${Z}/${tx}/${ty}.png`, { headers: { "User-Agent": "maltezskyrad.cz sign-in alert map" }, signal: AbortSignal.timeout(4000) });
       if (!r.ok) return;
       const t = decode(Buffer.from(await r.arrayBuffer()));
       for (let y = 0; y < 256; y++) {

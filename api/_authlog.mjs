@@ -16,6 +16,7 @@ export function authHooks(pool) {
   const before = createAuthMiddleware(async (ctx) => {
     try {
       if (!PATHS.has(ctx.path)) return;
+      if (stash.size > 500) stash.clear();  // left by requests that never reached "after"
       if (ctx.path === "/sign-out") { const s = await getSessionFromCtx(ctx).catch(() => null); if (s) await put(who(s.user), "sign-out"); return; }
       if (ctx.path === "/reset-password") {
         const v = await ctx.context.internalAdapter.findVerificationValue(`reset-password:${ctx.body?.token}`).catch(() => null);

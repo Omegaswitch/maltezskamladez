@@ -398,10 +398,13 @@ async function removeEvent(body, user) {
 
 // ---------------------------------------------------------------- handler
 
-async function readJson(req) {
+const MAX_JSON = 5 * 1024 * 1024;  // Vercel itself refuses a request over 4.5 MB
+async function readJson(req) {  // null: too large
   if (req.body && typeof req.body === "object") return req.body;  // Vercel parses JSON bodies
   const chunks = [];
-  for await (const c of req) chunks.push(c);
+  let size = 0;
+  for await (const c of req) { size += c.length; if (size <= MAX_JSON) chunks.push(c); }  // the rest is read but not kept, so the answer still gets through
+  if (size > MAX_JSON) return null;
   try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); } catch { return {}; }
 }
 
@@ -430,6 +433,7 @@ module.exports = async (req, res) => {
     if (user.needs2fa) return send(403, { error: "2fa" });  // news.all and user managers work only with two-step sign-in on
     if (wantsList) return send(...(await listNews()));  // drafts and scheduled posts are listed only here, behind the session
     const body = await readJson(req);
+    if (!body) return send(413, { error: "size" });
     if (body.action === "upload") return send(...(await upload(body)));
     if (body.action === "publish") return send(...(await publish(body, user)));
     if (body.action === "load") return send(...(await load(body, user)));
@@ -441,7 +445,7 @@ module.exports = async (req, res) => {
     }
     return send(400, { error: "action" });
   } catch (e) {
-    console.error(e);
+    console.error("news: error", e && (e.code || e.status || e.name));  // never the message: it may quote the content
     return send(502, { error: "server" });
   }
 };

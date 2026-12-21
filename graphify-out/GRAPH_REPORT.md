@@ -1,7 +1,7 @@
-# Graph Report - maltezskamladez  (2026-12-21)
+# Graph Report - cmm2  (2026-12-21)
 
 ## Corpus Check
-- 51 files · ~146,182 words
+- 51 files · ~146,405 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 21 file(s) not represented in the graph (top: .woff2 16, (none) 3, .ico 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3059509a`
+- Built from commit: `b40a8088`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -290,13 +290,13 @@ Nodes (7): buildItem(), buildLabel(), buildOptions(), buildPicker(), close(), es
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Module()` connect `Module` to `news.js`?**
-  _High betweenness centrality (0.275) - this node is a cross-community bridge._
+  _High betweenness centrality (0.271) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `Module()` (e.g. with `ac()` and `$b()`) actually correct?**
   _`Module()` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **Should `news.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06189640035118525 - nodes in this community are weakly interconnected._
 - **Why does `status()` connect `news-editor.js` to `news.js`?**
-  _High betweenness centrality (0.126) - this node is a cross-community bridge._
+  _High betweenness centrality (0.125) - this node is a cross-community bridge._
 - **Should `news-editor.js` be split into smaller, more focused modules?**
   _Cohesion score 0.07305061559507524 - nodes in this community are weakly interconnected._
 - **Should `i` be split into smaller, more focused modules?**

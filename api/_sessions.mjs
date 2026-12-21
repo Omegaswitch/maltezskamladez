@@ -59,7 +59,8 @@ export function sessionsPlugin({ pool, alert }) {
       const portal = new URL(/\/sprava\//.test(h?.get("referer") || "") ? "/sprava/" : "/pridat-aktualitu/", ctx.context.baseURL).href;
       const link = `${ctx.context.baseURL}/reset-password/${token}?callbackURL=${encodeURIComponent(portal)}`;
       // the approximate spot from Vercel's geo headers, rounded to ~1 km, as a signed map picture (api/map.js)
-      const lat = (+h?.get("x-vercel-ip-latitude")).toFixed(2), lon = (+h?.get("x-vercel-ip-longitude")).toFixed(2);
+      const coord = (v) => (v ? (+v).toFixed(2) : NaN);  // no header = no map (not 0.00, 0.00)
+      const lat = coord(h?.get("x-vercel-ip-latitude")), lon = coord(h?.get("x-vercel-ip-longitude"));
       const geo = isFinite(lat) && isFinite(lon) ? { lat, lon, img: new URL(`/api/map/?lat=${lat}&lon=${lon}&sig=${map.sign(lat, lon)}`, ctx.context.baseURL).href,
         osm: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=11/${lat}/${lon}` } : null;
       await alert(s.user, { ip, place: where, device: dev, when: new Date(), link, geo });
