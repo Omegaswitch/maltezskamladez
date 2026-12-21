@@ -93,7 +93,8 @@ const strength = createAuthMiddleware(async (ctx) => {
   if (typeof p === "string" && p && !STRONG(p)) throw new APIError("BAD_REQUEST", { code: "PASSWORD_TOO_WEAK", message: "PASSWORD_TOO_WEAK" });
 });
 
-export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 10000 });
+pool.on("error", () => {});  // a connection Neon closed while idle must not crash the function
 const { plugin, put } = authHooks(pool);  // sign-in events into audit_log
 
 // a sign-in from a new IP address: tell the person, with a "that wasn't me" password link (api/_sessions.mjs)
@@ -117,7 +118,7 @@ const trustAfterReset = {
   id: "trust-after-reset",
   hooks: {
     before: [{ matcher: (c) => c.path === "/reset-password", handler: createAuthMiddleware(async (ctx) => {
-      try { const v = await ctx.context.internalAdapter.findVerificationValue(`reset-password:${ctx.body?.token}`); if (v) freshPw.set(ctx.body.token, v.value); } catch { /* never break auth */ }
+      try { const v = await ctx.context.internalAdapter.findVerificationValue(`reset-password:${ctx.body?.token}`); if (freshPw.size > 500) freshPw.clear();  /* left by requests that never reached "after" */ if (v) freshPw.set(ctx.body.token, v.value); } catch { /* never break auth */ }
     }) }],
     after: [{ matcher: (c) => c.path === "/reset-password", handler: createAuthMiddleware(async (ctx) => {
       const id = freshPw.get(ctx.body?.token); freshPw.delete(ctx.body?.token);

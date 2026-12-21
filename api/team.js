@@ -31,10 +31,13 @@ async function session(req, pool) {
 }
 
 const json = (res, status, data) => { res.statusCode = status; res.setHeader("Content-Type", "application/json; charset=utf-8"); res.setHeader("Cache-Control", "no-store"); res.end(JSON.stringify(data)); };
+const MAX_JSON = 64 * 1024;
 async function readJson(req) {
   if (req.body && typeof req.body === "object") return req.body;
   const chunks = [];
-  for await (const c of req) chunks.push(c);
+  let size = 0;
+  for await (const c of req) { size += c.length; if (size <= MAX_JSON) chunks.push(c); }  // the rest is read but not kept, so the answer still gets through
+  if (size > MAX_JSON) throw Object.assign(new Error("size"), { code: "size" });
   try { const b = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); return b && typeof b === "object" ? b : {}; } catch { return {}; }
 }
 const cleanPerms = (v) => (Array.isArray(v) && v.length <= P.ALL.length * 2 && v.every((x) => P.ALL.includes(x)) ? P.normalize(v) : null);
@@ -83,6 +86,7 @@ module.exports = async (req, res) => {
       if (bad) return json(res, 403, { error: "origin" });  // only from this site's own pages
     }
     if (!process.env.DATABASE_URL && !testSession) return json(res, 503, { error: "config" });
+    if (!testSession && !/session_token=/.test(req.headers.cookie || "")) return json(res, 401, { error: "signin" });  // signed out: the database is not woken
     const { auth, pool } = await loadAuth();
     await P.tableReady(pool);
     const me = await session(req, pool);
@@ -134,6 +138,7 @@ module.exports = async (req, res) => {
     } else await audit(pool, me, "perms changed", `${target.name} <${target.email}>: ${target.perms.join(" ") || "–"} → ${next.join(" ")}${target.banned ? " (access restored)" : ""}`);
     return json(res, 200, { user: out(me, { ...target, perms: next, banned: !next.length, sites: next.length ? P.legacyOf(next).sites : target.sites }) });
   } catch (e) {
+    if (e && e.code === "size") return json(res, 413, { error: "size" });
     console.error("team: error", e && (e.code || e.name));
     if (!res.writableEnded) json(res, 502, { error: "server" });
   }
