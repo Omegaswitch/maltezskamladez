@@ -4,14 +4,15 @@
 // /api/auth/admin/*) is kept only for people who hold every box; legacyOf() writes the closest old role and user_sites.
 const SITES = require("./_sites.js");
 
-const ALL = ["news.main", "news.cmm", "news.all", "members.basic", "members.full", "members.edit", "members.import", "mail", "files", "pmm", "activity", "access.main", "access.cmm"];
+const ALL = ["news.main", "news.cmm", "news.all", "members.basic", "members.full", "members.edit", "members.import", "mail", "files", "pmm", "questionnaires", "gdpr", "candidates", "activity", "access.main", "access.cmm"];
 // a manager with access.cmm only handles people whose boxes are all in here (Mládež news)
 const CMM = ["news.cmm", "news.all", "access.cmm"];
 // boxes that open the back office (/sprava/); members.full and members.edit imply members.basic
-const SPRAVA = ["members.basic", "mail", "files", "pmm", "activity", "access.main"];
+const SPRAVA = ["members.basic", "mail", "files", "pmm", "questionnaires", "gdpr", "candidates", "activity", "access.main"];
+// gdpr (the forms from the website: health and personal data) and candidates (church records of new candidates) are only in owner
 const PRESETS = {
   owner: ALL,
-  admin: ["news.main", "news.all", "members.full", "members.edit", "members.import", "mail", "files", "pmm", "activity"],
+  admin: ["news.main", "news.all", "members.full", "members.edit", "members.import", "mail", "files", "pmm", "questionnaires", "activity"],
   editor: ["news.main"],
   members: ["members.full", "members.edit", "members.import", "mail", "files", "pmm"],
   directory: ["members.basic"],
