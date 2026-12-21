@@ -133,7 +133,9 @@ const lastCommit = () => commits[commits.length - 1];
   const pdfUp = await call("POST", { action: "upload", name: "Program.pdf", type: "application/pdf", data: Buffer.from("%PDF-1.4 test").toString("base64") }, E);
   assert.strictEqual(pdfUp.status, 200);
   assert.match(pdfUp.body.token, /^[0-9a-f]{64}$/);
-  const file = (u, role, extra = {}) => ({ sha: u.sha, path: u.path, url: u.url, type: u.type, token: u.token, role, ...extra });
+  // a file as the editor sends it: its own line from static/js/news-editor.js, so a field publish needs and the editor drops fails here
+  const item = new Function("r", "role", "file", "return " + require("fs").readFileSync(__dirname + "/../static/js/news-editor.js", "utf8").match(/var item = (\{[^\n]*\});/)[1]);
+  const file = (u, role, extra = {}) => ({ ...item({ body: u }, role, { name: "soubor.pdf" }), ...extra });
 
   // ---- a new post by the editor
   existing = new Set(["content/news/2026/11/02/koncert-v-listopadu.html"]);

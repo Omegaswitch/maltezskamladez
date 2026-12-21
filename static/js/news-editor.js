@@ -1795,7 +1795,8 @@
         return call({ action: "upload", name: f.name, type: f.type, data: data }, function (p) { if (bar) bar.value = p * 100; });
       });
     }).then(function (r) {
-      var item = { sha: r.body.sha, path: r.body.path, url: r.body.url, role: role, label: file.name.replace(/\.\w+$/, "") };
+      // type and token: the proof publish asks for that "upload" made this file (api/news.js validToken; ignored where not checked)
+      var item = { sha: r.body.sha, path: r.body.path, url: r.body.url, type: r.body.type, token: r.body.token, role: role, label: file.name.replace(/\.\w+$/, "") };
       state.files.push(item);
       if (bar) bar.value = 100;
       if (note) note.textContent = T("file.done");
