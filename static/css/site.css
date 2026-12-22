@@ -254,7 +254,7 @@ html:active-view-transition-type(slide)::view-transition-new(page-main){animatio
   .home-feature::before{inset:0}
 }
 .facts.home-facts{grid-area:facts;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--s6);margin:0}
-.facts.home-facts div{grid-template-columns:minmax(0,1fr);gap:var(--s1);border-bottom:0;padding:var(--s3) 0 0}
+.facts.home-facts div{grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--s1);border-bottom:0;padding:var(--s3) 0 0}
 @media (max-width:960px){
   .home-intro{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "main" "next" "facts"}
   .facts.home-facts{grid-template-columns:minmax(0,1fr);border-top:0}
