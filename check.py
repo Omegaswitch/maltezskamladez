@@ -3,6 +3,7 @@
 
     python3 build.py --offline && python3 check.py
 """
+import json
 import posixpath
 import re
 import sys
@@ -113,6 +114,12 @@ def main():
     widget = any("<addcal-calendar" in f.read_text(encoding="utf-8") for f in DIST.rglob("*.html"))
     if widget != ("addcal.co" in headers):  # the CSP names AddCal exactly when a page loads it
         errors.append("CSP and calendar disagree: the AddCal hosts must be in vercel.json exactly when content/site.json has a calendar id (docs/deployment.md)")
+
+    # Vercel's cron does not follow redirects: with trailingSlash a path without the slash never reaches the function
+    conf = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    for c in conf.get("crons", []):
+        if conf.get("trailingSlash") and not c["path"].endswith("/"):
+            errors.append(f"vercel.json: cron {c['path']} needs a trailing slash")
 
     for e in errors:
         print("FAIL", e)

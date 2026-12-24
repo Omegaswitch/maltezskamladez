@@ -6,7 +6,7 @@
   "outputDirectory": "dist",
   "crons": [
     {
-      "path": "/api/rebuild",
+      "path": "/api/rebuild/",
       "schedule": "0 3 * * *"
     }
   ],
