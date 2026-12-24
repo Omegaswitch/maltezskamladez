@@ -88,9 +88,9 @@ module.exports = async (req, res) => {
     if (!process.env.DATABASE_URL && !testSession) return json(res, 503, { error: "config" });
     if (!testSession && !/session_token=/.test(req.headers.cookie || "")) return json(res, 401, { error: "signin" });  // signed out: the database is not woken
     const { auth, pool } = await loadAuth();
-    await P.tableReady(pool);
-    const me = await session(req, pool);
+    const me = await session(req, pool);  // a made-up cookie fails its signature here, before any query
     if (!me) return json(res, 401, { error: "signin" });
+    await P.tableReady(pool);
     if (!MANAGE.some((p) => P.has(me.perms, p))) return json(res, 403, { error: "forbidden" });
     const all = await everyone(pool);
     const inScope = (u) => (scopeParam ? P.scopeOf(u.perms, u.sites) === "cmm" : true) && P.has(me.perms, P.scopeOf(u.perms, u.sites) === "cmm" ? "access.cmm" : "access.main");

@@ -147,7 +147,7 @@
       "link.expired": "Odkaz už neplatí. Nechte si prosím poslat nový.",
       "code.sent": "Kód je na cestě do vaší e-mailové schránky.",
       "code.bad": "Kód nesouhlasí nebo už neplatí. Nechte si poslat nový.",
-      "forgot.sent": "Pokud je e-mail zapsaný, přijde na něj během chvíle odkaz (platí 3 dny). Zkontrolujte i nevyžádanou poštu.",
+      "forgot.sent": "Pokud je e-mail zapsaný, přijde na něj během chvíle odkaz (platí 1 hodinu). Zkontrolujte i nevyžádanou poštu.",
       "reset.done": "Heslo je nastavené. Teď se prosím přihlaste e-mailem a novým heslem.",
       "reset.bad": "Odkaz už neplatí nebo je heslo kratší než 10 znaků.",
       "pw.wrong": "Současné heslo nesouhlasí.",
@@ -391,7 +391,7 @@
       "link.expired": "The link is no longer valid. Please have a new one sent.",
       "code.sent": "The code is on its way to your mailbox.",
       "code.bad": "The code is incorrect or has expired. Please have a new one sent.",
-      "forgot.sent": "If the e-mail address is registered, a link will arrive shortly (valid for 3 days). Also check your spam folder.",
+      "forgot.sent": "If the e-mail address is registered, a link will arrive shortly (valid for 1 hour). Also check your spam folder.",
       "reset.done": "The password has been set. Please now sign in with your e-mail and the new password.",
       "reset.bad": "The link is no longer valid or the password is shorter than 10 characters.",
       "pw.wrong": "The current password is incorrect.",
@@ -635,7 +635,7 @@
       "link.expired": "Der Link ist nicht mehr gültig. Bitte lassen Sie sich einen neuen senden.",
       "code.sent": "Der Code ist auf dem Weg in Ihr Postfach.",
       "code.bad": "Der Code stimmt nicht oder ist abgelaufen. Bitte lassen Sie sich einen neuen senden.",
-      "forgot.sent": "Ist die E-Mail-Adresse eingetragen, kommt gleich ein Link an (3 Tage gültig). Prüfen Sie auch den Spam-Ordner.",
+      "forgot.sent": "Ist die E-Mail-Adresse eingetragen, kommt gleich ein Link an (1 Stunde gültig). Prüfen Sie auch den Spam-Ordner.",
       "reset.done": "Das Passwort ist festgelegt. Bitte melden Sie sich jetzt mit E-Mail und neuem Passwort an.",
       "reset.bad": "Der Link ist nicht mehr gültig oder das Passwort hat weniger als 10 Zeichen.",
       "pw.wrong": "Das aktuelle Passwort stimmt nicht.",
@@ -879,7 +879,7 @@
       "link.expired": "Le lien n’est plus valable. Veuillez en demander un nouveau.",
       "code.sent": "Le code est en route vers votre boîte e-mail.",
       "code.bad": "Le code est incorrect ou a expiré. Veuillez en demander un nouveau.",
-      "forgot.sent": "Si l’adresse e-mail est enregistrée, un lien vous parviendra dans un instant (valable 3 jours). Vérifiez aussi vos courriers indésirables.",
+      "forgot.sent": "Si l’adresse e-mail est enregistrée, un lien vous parviendra dans un instant (valable 1 heure). Vérifiez aussi vos courriers indésirables.",
       "reset.done": "Le mot de passe est défini. Veuillez maintenant vous connecter avec votre e-mail et le nouveau mot de passe.",
       "reset.bad": "Le lien n’est plus valable ou le mot de passe compte moins de 10 caractères.",
       "pw.wrong": "Le mot de passe actuel est incorrect.",
@@ -1123,7 +1123,7 @@
       "link.expired": "Il link non è più valido. La preghiamo di farsene inviare uno nuovo.",
       "code.sent": "Il codice sta arrivando nella sua casella e-mail.",
       "code.bad": "Il codice non è corretto o è scaduto. La preghiamo di farsene inviare uno nuovo.",
-      "forgot.sent": "Se l’indirizzo e-mail è registrato, tra poco arriverà un link (valido 3 giorni). Controlli anche la posta indesiderata.",
+      "forgot.sent": "Se l’indirizzo e-mail è registrato, tra poco arriverà un link (valido 1 ora). Controlli anche la posta indesiderata.",
       "reset.done": "La password è impostata. Ora acceda con l’e-mail e la nuova password.",
       "reset.bad": "Il link non è più valido o la password ha meno di 10 caratteri.",
       "pw.wrong": "La password attuale non è corretta.",
@@ -1329,12 +1329,15 @@
   call().then(function (r) {
     state.auth = r.body.auth;
     if (state.auth === "better-auth") { var f = login.name; f.type = "email"; f.autocomplete = "email"; f.previousElementSibling.setAttribute("data-i18n", "login.email"); applyLang(); $("#ne-forgot-link").hidden = false; }
-    show(r.body.user, r.body);
-    // the link from the e-mail lands here as ?token=… (or ?error=INVALID_TOKEN when it expired)
-    var q = new URLSearchParams(location.search);
-    if (state.auth === "better-auth" && !r.body.user && (q.get("token") || q.get("error"))) {
+    // the link from the e-mail lands here as ?token=… (or ?error=INVALID_TOKEN when it expired). With a token the password form shows even
+    // when somebody is signed in here: a link sent by the other site signs them out only there
+    var q = new URLSearchParams(location.search), token = state.auth === "better-auth" && q.get("token"), user = token ? null : r.body.user;
+    show(user, r.body);
+    // the "that wasn't me" button of the new-place alert: ask for a new password, or signed in one's own password form
+    if (state.auth === "better-auth" && q.has("forgot")) { history.replaceState(null, "", location.pathname); if (r.body.user) { if (!app.hidden) tab("users"); } else screen($("#ne-forgot")); }
+    if (state.auth === "better-auth" && !user && (token || q.get("error"))) {
       history.replaceState(null, "", location.pathname);
-      if (q.get("token")) { state.resetToken = q.get("token"); screen($("#ne-reset")); }
+      if (token) { state.resetToken = token; screen($("#ne-reset")); }
       else { screen($("#ne-forgot")); msg($("#ne-forgot-msg"), T("link.expired"), "error"); }
     }
   }, function () { show(null); });

@@ -1,7 +1,8 @@
 // Signed-in devices and new-place alerts (a Better Auth plugin, used by api/_auth.mjs).
 // - Every sign-in notes the device (from the browser's user agent) and the place (Vercel's geo headers) of its session.
-// - A sign-in from an IP address the person has not used before sends them an e-mail with a "that wasn't me" button:
-//   a password link; setting a new password signs out every device (revokeSessionsOnPasswordReset).
+// - A sign-in from an IP address the person has not used before sends them an e-mail with a "that wasn't me" button. It carries
+//   no password link of its own: signed out it opens the "forgotten password" form, signed in Můj účet (own devices, change of password).
+//   A new password from the e-mailed link signs out every device (revokeSessionsOnPasswordReset).
 //   The very first sign-in only records the address.
 // - GET/POST /api/auth/my-settings: own language and whether to get the new-address alert (Můj účet).
 // - A new sign-in drops the person's older sessions with the same browser (user agent) and IP address: each sign-in makes a
@@ -10,7 +11,6 @@
 //   POST /api/auth/revoke-my-session { id } signs out that entry's sessions, never the current one
 //   (Better Auth's /revoke-other-sessions signs out all the others).
 // The two tables are created on first use, so no migration is needed.
-import crypto from "node:crypto";
 import { createAuthEndpoint, createAuthMiddleware, sessionMiddleware } from "better-auth/api";
 import map from "./map.js";
 
@@ -53,11 +53,8 @@ export function sessionsPlugin({ pool, alert }) {
       await pool.query(`insert into login_ip (user_id, ip, place) values ($1, $2, $3) on conflict (user_id, ip) do update set last_seen = now(), place = excluded.place`, [s.user.id, ip, where]);
       if (!known.rowCount || known.rows.some((r) => r.ip === ip)) return;  // first sign-in ever, or a known address
       if ((await pool.query("select new_ip_alerts from user_prefs where user_id = $1", [s.user.id])).rows[0]?.new_ip_alerts === false) return;  // turned off in Můj účet
-      // a password link like Better Auth's own (request-password-reset), back to the portal the person signed in to
-      const token = crypto.randomBytes(18).toString("base64url");
-      await ctx.context.internalAdapter.createVerificationValue({ value: s.user.id, identifier: `reset-password:${token}`, expiresAt: new Date(Date.now() + 3 * 864e5) });
-      const portal = new URL(/\/sprava\//.test(h?.get("referer") || "") ? "/sprava/" : "/pridat-aktualitu/", ctx.context.baseURL).href;
-      const link = `${ctx.context.baseURL}/reset-password/${token}?callbackURL=${encodeURIComponent(portal)}`;
+      // back to the portal the person signed in to
+      const link = new URL(/\/sprava\//.test(h?.get("referer") || "") ? "/sprava/?forgot=1#/ucet" : "/pridat-aktualitu/?forgot=1", ctx.context.baseURL).href;
       // the approximate spot from Vercel's geo headers, rounded to ~1 km, as a signed map picture (api/map.js)
       const coord = (v) => (v ? (+v).toFixed(2) : NaN);  // no header = no map (not 0.00, 0.00)
       const lat = coord(h?.get("x-vercel-ip-latitude")), lon = coord(h?.get("x-vercel-ip-longitude"));

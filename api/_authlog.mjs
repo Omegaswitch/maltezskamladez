@@ -3,7 +3,7 @@
 import { createAuthMiddleware, getSessionFromCtx, isAPIError } from "better-auth/api";
 
 const who = (u) => (u ? `${u.name} <${u.email}>` : "neznámý");
-const PATHS = new Set(["/sign-in/email", "/sign-out", "/two-factor/verify-otp", "/request-password-reset", "/reset-password", "/change-password",
+const PATHS = new Set(["/sign-in/email", "/sign-out", "/two-factor/verify-otp", "/request-password-reset", "/reset-password", "/change-password", "/revoke-my-session", "/revoke-other-sessions",
   "/admin/create-user", "/admin/set-role", "/admin/remove-user", "/admin/ban-user", "/admin/revoke-user-sessions"]);
 
 export function authHooks(pool) {
@@ -52,6 +52,7 @@ export function authHooks(pool) {
         case "/request-password-reset": { const u = await byEmail(b.email); if (!bad && u) await put(who(u), "reset requested"); break; }
         case "/reset-password": if (!bad) await put(t, "password set"); break;
         case "/change-password": if (!bad) await put(me, "password changed"); break;
+        case "/revoke-my-session": case "/revoke-other-sessions": if (!bad) await put(me, "sessions revoked", ctx.path === "/revoke-my-session" ? "vlastní zařízení" : "všechna ostatní vlastní zařízení"); break;
         case "/admin/create-user": if (!bad) await put(me, "user invited", `${b.name} <${b.email}>, role ${b.role}, lang ${b.data?.lang || "cs"}`); break;
         case "/admin/set-role": if (!bad) await put(me, "role changed", `${t}: ${b.role}`); break;
         case "/admin/remove-user": if (!bad) await put(me, "user removed", t); break;
