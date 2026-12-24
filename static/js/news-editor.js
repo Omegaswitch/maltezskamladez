@@ -181,6 +181,7 @@
       "user.saved": "Uloženo: {name}",
       "user.last": "Nelze: je to poslední, kdo může spravovat uživatele.",
       "user.notYours": "Upravit nemůžete (má oprávnění mimo web Mládeže).",
+      "user.elsewhere": "Tento člověk má práva i na hlavním webu. Jeho přístup změníte na www.maltezskyrad.cz ve Správě: Nastavení, Přístupy.",
       "user.boxesOf": "Oprávnění: {name}",
       "user.loadFail": "Seznam se nepodařilo načíst.",
       "list.edit": "Upravit",
@@ -425,6 +426,7 @@
       "user.saved": "Saved: {name}",
       "user.last": "Not possible: this is the last person who can manage users.",
       "user.notYours": "You cannot change this user (they have permissions outside the Youth website).",
+      "user.elsewhere": "This person also has rights on the main website. Change their access at www.maltezskyrad.cz in Administration: Settings, Access.",
       "user.boxesOf": "Permissions: {name}",
       "user.loadFail": "The list could not be loaded.",
       "list.edit": "Edit",
@@ -669,6 +671,7 @@
       "user.saved": "Gespeichert: {name}",
       "user.last": "Nicht möglich: dies ist die letzte Person, die Benutzer verwalten kann.",
       "user.notYours": "Sie können diesen Benutzer nicht ändern (er hat Berechtigungen außerhalb der Website der Jugend).",
+      "user.elsewhere": "Diese Person hat auch Rechte auf der Hauptwebsite. Ihren Zugang ändern Sie auf www.maltezskyrad.cz in der Verwaltung: Einstellungen, Zugriffe.",
       "user.boxesOf": "Berechtigungen: {name}",
       "user.loadFail": "Die Liste konnte nicht geladen werden.",
       "list.edit": "Bearbeiten",
@@ -913,6 +916,7 @@
       "user.saved": "Enregistré : {name}",
       "user.last": "Impossible : c’est la dernière personne qui peut gérer les utilisateurs.",
       "user.notYours": "Vous ne pouvez pas modifier cet utilisateur (il a des autorisations hors du site de la Jeunesse).",
+      "user.elsewhere": "Cette personne a aussi des droits sur le site principal. Modifiez son accès sur www.maltezskyrad.cz dans l’Administration : Paramètres, Accès.",
       "user.boxesOf": "Autorisations : {name}",
       "user.loadFail": "La liste n’a pas pu être chargée.",
       "list.edit": "Modifier",
@@ -1157,6 +1161,7 @@
       "user.saved": "Salvato: {name}",
       "user.last": "Impossibile: è l’ultima persona che può gestire gli utenti.",
       "user.notYours": "Non può modificare questo utente (ha autorizzazioni fuori dal sito della Gioventù).",
+      "user.elsewhere": "Questa persona ha diritti anche sul sito principale. Modifichi il suo accesso su www.maltezskyrad.cz nell’Amministrazione: Impostazioni, Accessi.",
       "user.boxesOf": "Autorizzazioni: {name}",
       "user.loadFail": "Impossibile caricare l’elenco.",
       "list.edit": "Modifica",
@@ -1594,7 +1599,7 @@
     return busy(fetch("/api/team/?action=" + action + "&scope=cmm", data ? { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : { credentials: "same-origin" }))
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return r.ok ? b : Promise.reject(b.error || r.status); }); });
   }
-  var teamErr = function (e) { return e === "exists" ? T("user.exists") : e === "last" ? T("user.last") : e === "forbidden" ? T("user.notYours") : ERR[e] || ERR.server; };
+  var teamErr = function (e) { return e === "exists" ? T("user.exists") : e === "last" ? T("user.last") : e === "elsewhere" ? T("user.elsewhere") : e === "forbidden" ? T("user.notYours") : ERR[e] || ERR.server; };
   var presetOf = function (p) { for (var k in PRESET) if (PRESET[k].length === p.length && PRESET[k].every(function (x) { return p.indexOf(x) >= 0; })) return k; return null; };
   var held = function (p) { return (state.mine || []).indexOf(p) >= 0; };
   // the three boxes as checkboxes; only those the signed-in person holds can be ticked
