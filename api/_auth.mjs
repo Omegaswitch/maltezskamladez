@@ -107,8 +107,8 @@ async function alert(user, a) {
   return mail(user.email, `${t.alertSubject} – ${SITE}`, `<p>${t.hello(esc(user.name))}</p><p>${t.alertIntro(esc(SITE))}</p>
     <table style="border-collapse:collapse;margin:0 0 16px">${row(t.when, when)}${row(t.where, a.place)}${row(t.ip, a.ip)}${row(t.device, a.device)}</table>
     ${a.geo ? `<p style="margin:0 0 4px"><a href="${a.geo.osm}"><img src="${a.geo.img}" width="560" height="260" alt="${esc(a.place || t.where)}" style="display:block;width:100%;max-width:560px;height:auto;border:1px solid #c7c7c7"></a></p>
-    <p style="color:#5f5f5f;font-size:13px;margin:0 0 16px">${t.mapNote} <a href="${a.geo.osm}" style="color:#e31818">${t.mapLink}</a> · © OpenStreetMap, © CARTO</p>` : ""}
-    <p>${t.ifYou}</p>${button(a.link, t.alertBtn)}<p style="color:#5f5f5f;font-size:14px">${t.alertNote}</p>`, user.lang);
+    <p style="color:#5f5f5f;font-size:15px;margin:0 0 16px">${t.mapNote} <a href="${a.geo.osm}" style="color:#e31818">${t.mapLink}</a> · © OpenStreetMap, © CARTO</p>` : ""}
+    <p>${t.ifYou}</p>${button(a.link, t.alertBtn)}<p style="color:#5f5f5f;font-size:15px">${t.alertNote}</p>`, user.lang);
 }
 
 // Setting a password from an e-mailed link.
@@ -175,14 +175,14 @@ export const auth = betterAuth({
       // what the boxes give access to (of members.basic / full / edit only the highest), e.g. "psaní aktualit a správu uživatelů"
       const list = perms.filter((p) => !(p === "members.basic" && P.has(perms, "members.full")) && !(p === "members.full" && P.has(perms, "members.edit"))).map((p) => t.perm[p]);
       const what = list.length > 1 ? list.slice(0, -1).join(", ") + t.and + list[list.length - 1] : list[0] || "";
-      const note = `<p style="color:#5f5f5f;font-size:14px">${invited ? t.valid : t.validReset}<br>${esc(url)}</p>`;
+      const note = `<p style="color:#5f5f5f;font-size:15px">${invited ? t.valid : t.validReset}<br>${esc(url)}</p>`;
       // Česká maltézská mládež: its own name, address and letterhead (also when the main site sends the invitation)
       const mladez = P.scopeOf(perms, sites) === "cmm", cmm = HERE_CMM || mladez, brand = !HERE_CMM && mladez ? "cmm" : undefined;
       const host = cmm && !HERE_CMM ? SITES.SITES.cmm.letterhead.host : SITE, of = cmm ? t.ofCmm : t.of;
       if (invited) await mail(user.email, t.inviteSubject(of),
         `<p>${t.hello(esc(user.name))}</p><p>${t.added(what, esc(host), of)}</p><p>${t.create(esc(user.email))}</p>${button(url, t.createBtn)}${note}`, user.lang, brand);
       else await mail(user.email, t.resetSubject(host),
-        `<p>${t.hello(esc(user.name))}</p><p>${t.reset(esc(host))}</p>${button(url, t.resetBtn)}${note}<p style="color:#5f5f5f;font-size:14px">${t.ignore}</p>`, user.lang, brand);
+        `<p>${t.hello(esc(user.name))}</p><p>${t.reset(esc(host))}</p>${button(url, t.resetBtn)}${note}<p style="color:#5f5f5f;font-size:15px">${t.ignore}</p>`, user.lang, brand);
     },
   },
   // language of the invitation and of later e-mails, chosen by whoever adds the person

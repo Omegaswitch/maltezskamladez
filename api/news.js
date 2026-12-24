@@ -13,6 +13,7 @@
 //      GITHUB_REPO  owner/name (default below), GITHUB_BRANCH (default main)
 //      optional: RESEND_API_KEY, NEWS_NOTIFY (who is emailed about each change), MAIL_FROM
 const crypto = require("crypto");
+const { frame } = require("./_mail.js");
 const SITE = require("../content/site.json");
 
 const DEFAULT_REPO = "Omegaswitch/maltezskamladez";
@@ -191,7 +192,7 @@ async function notify(subject, html) {
   if (!env("RESEND_API_KEY") || !env("NEWS_NOTIFY")) return;
   await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env("MAIL_FROM", `Aktuality <aktuality@${new URL(SITE.baseUrl).host.replace(/^www\./, "")}>`), to: env("NEWS_NOTIFY").split(/[,;\s]+/).filter(Boolean), subject, html }),
+    body: JSON.stringify({ from: env("MAIL_FROM", `Aktuality <aktuality@${new URL(SITE.baseUrl).host.replace(/^www\./, "")}>`), to: env("NEWS_NOTIFY").split(/[,;\s]+/).filter(Boolean), subject, html: frame(html) }),
   }).catch(() => {});  // a failed notice never blocks publishing
 }
 
