@@ -1499,7 +1499,13 @@
       f.reset(); screen(login); msg($("#ne-login-msg"), T("reset.done"));
     }, function (r) { msg($("#ne-reset-msg"), r.status === 400 ? T("reset.bad") : errorOf(r), "error"); });
   });
-  $("#ne-logout").addEventListener("click", function () { (state.auth === "better-auth" ? authCall("sign-out") : call({ action: "logout" })).then(function () { location.reload(); }); });
+  // signing out here signs out of Správa too: what it kept in this browser goes as well (admin/src/keep.ts, admin/src/draft.ts)
+  function forget() {
+    [["localStorage", "sprava.keep."], ["sessionStorage", "sprava."]].forEach(function (x) {
+      try { var s = window[x[0]]; Object.keys(s).forEach(function (k) { if (k.indexOf(x[1]) === 0) s.removeItem(k); }); } catch (e) {}
+    });
+  }
+  $("#ne-logout").addEventListener("click", function () { (state.auth === "better-auth" ? authCall("sign-out") : call({ action: "logout" })).then(function () { forget(); location.reload(); }); });
 
   function categories(cats) {
     var box = $("#ne-cats");
