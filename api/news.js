@@ -157,36 +157,36 @@ async function gh(path, opts = {}) {
   return r.json();
 }
 
-const contentsPath = (path) => `/contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${env("GITHUB_BRANCH", "main")}`;
+const contentsPath = (path, ref = env("GITHUB_BRANCH", "main")) => `/contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${ref}`;
 
-async function exists(path) {
-  return !!(await gh(contentsPath(path), { allow404: true }));
+async function readFile(path, ref) {  // ref: the file as it was in that commit
+  const r = await gh(contentsPath(path, ref), { allow404: true });
+  return r ? Buffer.from(r.content || "", "base64").toString("utf8") : null;
 }
 
-async function readFile(path) {
-  const r = await gh(contentsPath(path), { allow404: true });
-  return r ? Buffer.from(r.content, "base64").toString("utf8") : null;
-}
-
-async function commit(files, message, user, action) {
-  const author = user.name;
-  message += trailers(user, action);
-  // files: [{path, content} | {path, sha} | {path, delete}]; one commit on top of the branch, retried once if someone else pushed meanwhile
+// Read, change, commit, so that nobody else's saving is lost. make(read, head) gets a reader of the files as they are in the newest commit and returns
+// { files, message, action, … } or an answer [status, data] (nothing is committed). The commit goes on top of exactly that commit; when somebody else
+// has saved in between, GitHub refuses it (422) and make is asked again with their files. files: [{path, content} | {path, sha} | {path, delete}].
+async function edit(user, make) {
   const branch = env("GITHUB_BRANCH", "main");
-  for (let attempt = 0; ; attempt++) {
-    const ref = await gh(`/git/ref/heads/${branch}`);
-    const head = await gh(`/git/commits/${ref.object.sha}`);
-    const tree = await gh("/git/trees", { method: "POST", body: JSON.stringify({ base_tree: head.tree.sha,
-      tree: files.map((f) => ({ path: f.path, mode: "100644", type: "blob", ...(f.delete ? { sha: null } : f.sha ? { sha: f.sha } : { content: f.content }) })) }) });
-    const c = await gh("/git/commits", { method: "POST", body: JSON.stringify({ message, tree: tree.sha, parents: [ref.object.sha],
-      author: { name: author, email: `aktuality@${new URL(SITE.baseUrl).host.replace(/^www\./, "")}` } }) });
-    try {
-      return await gh(`/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: c.sha }) });
-    } catch (e) {
-      if (attempt || e.status !== 422) throw e;
-    }
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 200 * attempt + Math.random() * 200));
+    const head = (await gh(`/git/ref/heads/${branch}`)).object.sha, out = await make((path) => readFile(path, head), head);
+    if (Array.isArray(out)) return out;
+    const { tree: base } = await gh(`/git/commits/${head}`);
+    const tree = await gh("/git/trees", { method: "POST", body: JSON.stringify({ base_tree: base.sha,
+      tree: out.files.map((f) => ({ path: f.path, mode: "100644", type: "blob", ...(f.delete ? { sha: null } : f.sha ? { sha: f.sha } : { content: f.content }) })) }) });
+    const c = await gh("/git/commits", { method: "POST", body: JSON.stringify({ message: out.message + trailers(user, out.action), tree: tree.sha, parents: [head],
+      author: { name: user.name, email: `aktuality@${new URL(SITE.baseUrl).host.replace(/^www\./, "")}` } }) });
+    try { await gh(`/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: c.sha }) }); return out; }
+    catch (e) { if (e.status !== 422) throw e; }
   }
+  return [409, { error: "stale" }];
 }
+const hash = (s) => crypto.createHash("sha256").update(s).digest("hex").slice(0, 12);
+// Is it still what the person saw? base comes with the list or the opened post. A tab opened before it was sent has none: then what the first reading
+// of this request found counts, so it can save as before, yet never over something saved during the request.
+const unchanged = (base) => (now) => (base ??= now) === now;
 
 async function notify(subject, html) {
   if (!env("RESEND_API_KEY") || !env("NEWS_NOTIFY")) return;
@@ -227,15 +227,15 @@ const FILE_P = /\n?<p class="file"><a href="([^"]+)">([^<]*)<\/a> \(([A-Z0-9]+)\
 // older imported posts may hold captions, dividers or tables the editor cannot reproduce; their text is kept as it is
 const editable = (html) => !/<(figure|figcaption|table|hr|h4|h5|div|iframe|video)\b/i.test(html);
 
-async function readNews(path) {
-  const text = await readFile(path);
+async function readNews(path, read = readFile) {
+  const text = await read(path);
   if (text == null) return null;
   const parts = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);  // the first two delimiters only: a later line ending in --- belongs to the body
   if (!parts) throw new Error("no front matter in " + path);
   const [, meta, body] = parts;
   const attachments = [];
   const content = (body || "").replace(FILE_P, (_, url, label, ext) => { attachments.push({ url, label, ext }); return ""; }).trim();
-  return { meta: JSON.parse(meta), body: content, attachments };
+  return { meta: JSON.parse(meta), body: content, attachments, base: hash(text) };
 }
 
 // Every post in the repository, drafts and scheduled ones included, for the staff page's list (never a static file).
@@ -247,7 +247,7 @@ async function listNews() {
     await Promise.all(paths.slice(i, i + 8).map(async (path) => {
       const n = await readNews(path).catch(() => null);
       if (n) posts.push({ path, url: n.meta.url, title: n.meta.title, date: String(n.meta.date || "").slice(0, 16), author: n.meta.author || null,
-        editedBy: n.meta.editedBy || null, authorId: n.meta.authorId || null, draft: !!n.meta.draft, pinned: !!n.meta.pinned });
+        editedBy: n.meta.editedBy || null, authorId: n.meta.authorId || null, draft: !!n.meta.draft, pinned: !!n.meta.pinned, base: n.base });
     }));
   }
   return [200, { posts: posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)) }];
@@ -260,27 +260,43 @@ async function load(body, user) {
   const m = n.meta;
   return [200, { path: body.path, title: m.title, date: String(m.date || "").slice(0, 16), categories: m.categories || [], excerpt: m.excerpt || "",
     image: m.image || null, url: m.url, author: m.author || null, draft: !!m.draft, pinned: !!m.pinned, body: n.body, attachments: n.attachments,
-    editable: editable(n.body), mayChange: mayChange(user, m) }];
+    editable: editable(n.body), mayChange: mayChange(user, m), base: n.base }];
 }
 
+// what is to be deleted was changed since the person saw it: the editor says by whom and asks again, with the new base
+const changed = (base, m) => [409, { error: "changed", base, by: m.editedBy || m.author || "" }];
 async function remove(body, user) {
   if (!NEWS_PATH.test(body.path || "")) return [400, { error: "path" }];
-  const n = await readNews(body.path);
-  if (!n) return [404, { error: "gone" }];
-  // an imported post: editing is open to editors, deleting only to admins and owners
-  if (!mayChange(user, n.meta) || (isImport(n.meta) && user.role !== "admin")) return [403, { error: "forbidden" }];
-  await commit([{ path: body.path, delete: true }], `Smazána aktualita: ${n.meta.title} (${user.name})`, user, "delete");
+  const same = unchanged(body.base), r = await edit(user, async (read) => {
+    const n = await readNews(body.path, read);
+    if (!n) return [404, { error: "gone" }];
+    // an imported post: editing is open to editors, deleting only to admins and owners
+    if (!mayChange(user, n.meta) || (isImport(n.meta) && user.role !== "admin")) return [403, { error: "forbidden" }];
+    if (!same(n.base)) return changed(n.base, n.meta);
+    return { n, files: [{ path: body.path, delete: true }], message: `Smazána aktualita: ${n.meta.title} (${user.name})`, action: "delete" };
+  });
+  if (Array.isArray(r)) return r;
+  const { n } = r;
   await notify(`Smazaná aktualita: ${n.meta.title}`, `<p>${esc(user.name)} smazal(a) aktualitu <b>${esc(n.meta.title)}</b> (${esc(n.meta.url)}).</p>`);
   return [200, { url: n.meta.url }];
 }
 
 // a new post, or (with body.path) changes to an existing one, which keeps its address
 async function publish(body, user) {
+  const same = unchanged(body.base), r = await edit(user, (read, head) => post(body, user, read, head, same));
+  if (Array.isArray(r)) return r;
+  const { meta, url, path, editing, title, date } = r;
+  if (!meta.draft) await notify(`${editing ? "Upravená" : "Nová"} aktualita: ${title}`,
+    `<p>${esc(user.name)} ${editing ? "upravil(a)" : "zveřejnil(a)"} aktualitu <b>${esc(title)}</b>.</p><p><a href="${SITE.baseUrl}${url}">${SITE.baseUrl}${url}</a> (na webu asi za minutu${date > localNow() ? ", po uvedeném datu" : ""})</p>`);
+  return [200, { url, path, draft: !!meta.draft, scheduled: date.slice(0, 10) > localNow().slice(0, 10) }];
+}
+async function post(body, user, read, head, same) {
   const editing = body.path != null;
   if (editing && !NEWS_PATH.test(body.path)) return [400, { error: "path" }];
-  const old = editing ? await readNews(body.path) : null;
+  const old = editing ? await readNews(body.path, read) : null;
   if (editing && !old) return [404, { error: "gone" }];
   if (editing && !mayChange(user, old.meta)) return [403, { error: "forbidden" }];
+  if (editing && !same(old.base)) return [409, { error: "stale" }];
   const keep = editing && !editable(old.body);
   const title = oneLine(body.title, 200);
   const html = keep ? old.body : sanitise(String(body.body || "").slice(0, MAX_TEXT));
@@ -297,7 +313,7 @@ async function publish(body, user) {
   // a new upload never replaces a file already in the repository, except the same, unchanged file of the post being edited
   const had = old ? [old.meta.image, ...old.attachments.map((a) => a.url)] : [];
   for (const f of files.filter((f) => f.sha)) {
-    const url = f.path.replace(/^static/, ""), there = await gh(contentsPath(f.path), { allow404: true });
+    const url = f.path.replace(/^static/, ""), there = await gh(contentsPath(f.path, head), { allow404: true });
     if (there && !(there.sha === f.sha && (had.includes(url) || old.body.includes(url)))) return [409, { error: "exists" }];
   }
 
@@ -313,7 +329,7 @@ async function publish(body, user) {
   } else {
     const [d] = date.split("T"), [Y, M, D] = d.split("-");
     let slug = slugify(title), n = 1;
-    while (await exists(`content/news/${Y}/${M}/${D}/${slug}${n > 1 ? `-${n}` : ""}.html`)) n++;
+    while ((await read(`content/news/${Y}/${M}/${D}/${slug}${n > 1 ? `-${n}` : ""}.html`)) != null) n++;
     if (n > 1) slug += `-${n}`;
     path = `content/news/${Y}/${M}/${D}/${slug}.html`; url = `/${Y}/${M}/${D}/${slug}/`;
   }
@@ -334,10 +350,7 @@ async function publish(body, user) {
   const doc = `---\n${JSON.stringify(meta, null, 1)}\n---\n${text}${attachments ? "\n" + attachments : ""}\n`;
 
   const what = meta.draft ? "Koncept aktuality" : date > localNow() ? "Naplánována aktualita" : editing ? "Upravena aktualita" : "Aktualita";
-  await commit([{ path, content: doc }, ...added.map((f) => ({ path: f.path, sha: f.sha }))], `${what}: ${title} (${user.name})`, user, action);
-  if (!meta.draft) await notify(`${editing ? "Upravená" : "Nová"} aktualita: ${title}`,
-    `<p>${esc(user.name)} ${editing ? "upravil(a)" : "zveřejnil(a)"} aktualitu <b>${esc(title)}</b>.</p><p><a href="${SITE.baseUrl}${url}">${SITE.baseUrl}${url}</a> (na webu asi za minutu${date > localNow() ? ", po uvedeném datu" : ""})</p>`);
-  return [200, { url, path, draft: !!meta.draft, scheduled: date.slice(0, 10) > localNow().slice(0, 10) }];
+  return { meta, url, path, editing, title, date, action, files: [{ path, content: doc }, ...added.map((f) => ({ path: f.path, sha: f.sha }))], message: `${what}: ${title} (${user.name})` };
 }
 
 // Prague time as "YYYY-MM-DDTHH:MM", the same form the editor sends (it fills in the device's local time)
@@ -352,16 +365,17 @@ function localNow() {
 const EVENTS_PATH = "content/events.json";
 const WHEN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;
 
-async function readEvents() {
-  const text = await readFile(EVENTS_PATH);
+async function readEvents(read = readFile) {
+  const text = await read(EVENTS_PATH);
   const list = text ? JSON.parse(text) : [];
   return Array.isArray(list) ? list : [];
 }
 
+const eventBase = (e) => hash(JSON.stringify(e)), eventOut = (e) => ({ ...e, description: e.description || "", base: eventBase(e) });  // base: only for the editor, never in the file
 const eventSlug = (title, start) => `${slugify(title).slice(0, 60)}-${start.slice(0, 10)}`;
 
 async function listEvents() {
-  return [200, { events: (await readEvents()).map((e) => ({ ...e, description: e.description || "" })) }];
+  return [200, { events: (await readEvents()).map(eventOut) }];
 }
 
 async function saveEvent(body, user) {
@@ -371,28 +385,38 @@ async function saveEvent(body, user) {
   const place = oneLine(body.place, 120);
   const description = sanitise(String(body.description || "").slice(0, 20000));
   if (!title || !start || end < start) return [400, { error: "missing" }];
-  const list = await readEvents();
-  const i = body.url ? list.findIndex((e) => e.url === body.url) : -1;
-  if (body.url && i < 0) return [404, { error: "gone" }];
-  if (i >= 0 && !mayChange(user, list[i])) return [403, { error: "forbidden" }];
-  let url = i >= 0 ? list[i].url : `/udalost/${eventSlug(title, start)}/`;
-  for (let n = 2; i < 0 && list.some((e) => e.url === url); n++) url = `/udalost/${eventSlug(title, start)}-${n}/`;
-  const event = { ...(i >= 0 ? list[i] : { author: user.name, authorId: user.id }), title, start, end, allDay: !!body.allDay, url, description, ...(place ? { place } : {}) };
-  if (!place) delete event.place;
-  if (i >= 0) { event.editedBy = user.name; list[i] = event; } else list.push(event);
-  list.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
-  await commit([{ path: EVENTS_PATH, content: JSON.stringify(list, null, 1) + "\n" }], `${i >= 0 ? "Upravena událost" : "Událost"}: ${title} (${user.name})`, user, i >= 0 ? "event-edit" : "event");
+  const same = unchanged(body.base), r = await edit(user, async (read) => {
+    const list = await readEvents(read);
+    const i = body.url ? list.findIndex((e) => e.url === body.url) : -1;
+    if (body.url && i < 0) return [404, { error: "gone" }];
+    if (i >= 0 && !mayChange(user, list[i])) return [403, { error: "forbidden" }];
+    if (i >= 0 && !same(eventBase(list[i]))) return [409, { error: "stale" }];
+    let url = i >= 0 ? list[i].url : `/udalost/${eventSlug(title, start)}/`;
+    for (let n = 2; i < 0 && list.some((e) => e.url === url); n++) url = `/udalost/${eventSlug(title, start)}-${n}/`;
+    const event = { ...(i >= 0 ? list[i] : { author: user.name, authorId: user.id }), title, start, end, allDay: !!body.allDay, url, description, ...(place ? { place } : {}) };
+    if (!place) delete event.place;
+    if (i >= 0) { event.editedBy = user.name; list[i] = event; } else list.push(event);
+    list.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+    return { i, url, event, files: [{ path: EVENTS_PATH, content: JSON.stringify(list, null, 1) + "\n" }], message: `${i >= 0 ? "Upravena událost" : "Událost"}: ${title} (${user.name})`, action: i >= 0 ? "event-edit" : "event" };
+  });
+  if (Array.isArray(r)) return r;
+  const { i, url, event } = r;
   await notify(`${i >= 0 ? "Upravená" : "Nová"} událost: ${title}`, `<p>${esc(user.name)} ${i >= 0 ? "upravil(a)" : "přidal(a)"} událost <b>${esc(title)}</b> (${esc(start)}).</p>`);
-  return [200, { url, event }];
+  return [200, { url, event: eventOut(event) }];
 }
 
 async function removeEvent(body, user) {
-  const list = await readEvents();
-  const i = list.findIndex((e) => e.url === body.url);
-  if (i < 0) return [404, { error: "gone" }];
-  if (!mayChange(user, list[i])) return [403, { error: "forbidden" }];
-  const [gone] = list.splice(i, 1);
-  await commit([{ path: EVENTS_PATH, content: JSON.stringify(list, null, 1) + "\n" }], `Smazána událost: ${gone.title} (${user.name})`, user, "event-delete");
+  const same = unchanged(body.base), r = await edit(user, async (read) => {
+    const list = await readEvents(read);
+    const i = list.findIndex((e) => e.url === body.url);
+    if (i < 0) return [404, { error: "gone" }];
+    if (!mayChange(user, list[i])) return [403, { error: "forbidden" }];
+    if (!same(eventBase(list[i]))) return changed(eventBase(list[i]), list[i]);
+    const [gone] = list.splice(i, 1);
+    return { gone, files: [{ path: EVENTS_PATH, content: JSON.stringify(list, null, 1) + "\n" }], message: `Smazána událost: ${gone.title} (${user.name})`, action: "event-delete" };
+  });
+  if (Array.isArray(r)) return r;
+  const { gone } = r;
   await notify(`Smazaná událost: ${gone.title}`, `<p>${esc(user.name)} smazal(a) událost <b>${esc(gone.title)}</b> (${esc(gone.start)}).</p>`);
   return [200, { url: gone.url }];
 }
@@ -454,3 +478,4 @@ module.exports = async (req, res) => {
 module.exports.sanitise = sanitise;
 module.exports.slugify = slugify;
 module.exports.useAuth = (loader) => { loadAuth = loader; };
+module.exports.FEATURES = FEATURES;  // tests/saving.test.js checks the events too, which this site has switched off
