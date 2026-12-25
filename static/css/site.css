@@ -725,6 +725,7 @@ button.btn[disabled]{opacity:.65;cursor:progress}
    Users panel full width below; one column on phones */
 #ne-users{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5);margin-top:var(--s5);align-items:start}
 #ne-users>.ne-card,#ne-users>form.ne-card{max-width:none;margin-top:0}
+#ne-admin-users>h2:not(:first-child),#ne-admin-users form+h2{margin-top:var(--s5)}
 #ne-admin-users>.ne-card{max-width:none}
 @media (min-width:760px){
   #ne-users{grid-template-columns:repeat(2,minmax(0,1fr))}

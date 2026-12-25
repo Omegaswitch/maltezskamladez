@@ -131,6 +131,7 @@
       "lang.label": "Jazyk",
       "err.login": "E-mail (jméno) nebo heslo nesouhlasí.",
       "err.busy": "Příliš mnoho pokusů. Zkuste to prosím za minutu.",
+      "err.stale": "Aktualitu mezitím změnil někdo jiný. Zkopírujte si svůj text, otevřete ji znovu a doplňte ho.",
       "err.session": "Přihlášení vypršelo. Přihlaste se prosím znovu.",
       "err.type": "Lze nahrát jen fotografie (JPG, PNG, WebP) a PDF.",
       "err.size": "Soubor je i po zmenšení příliš velký (nejvýše 3 MB). PDF prosím rozdělte nebo zmenšete jeho obrázky.",
@@ -147,7 +148,7 @@
       "link.expired": "Odkaz už neplatí. Nechte si prosím poslat nový.",
       "code.sent": "Kód je na cestě do vaší e-mailové schránky.",
       "code.bad": "Kód nesouhlasí nebo už neplatí. Nechte si poslat nový.",
-      "forgot.sent": "Pokud je e-mail zapsaný, přijde na něj během chvíle odkaz (platí 3 dny). Zkontrolujte i nevyžádanou poštu.",
+      "forgot.sent": "Pokud je e-mail zapsaný, přijde na něj během chvíle odkaz (platí 1 hodinu). Zkontrolujte i nevyžádanou poštu.",
       "reset.done": "Heslo je nastavené. Teď se prosím přihlaste e-mailem a novým heslem.",
       "reset.bad": "Odkaz už neplatí nebo je heslo kratší než 10 znaků.",
       "pw.wrong": "Současné heslo nesouhlasí.",
@@ -181,6 +182,7 @@
       "user.saved": "Uloženo: {name}",
       "user.last": "Nelze: je to poslední, kdo může spravovat uživatele.",
       "user.notYours": "Upravit nemůžete (má oprávnění mimo web Mládeže).",
+      "user.elsewhere": "Tento člověk má práva i na hlavním webu. Jeho přístup změníte na www.maltezskyrad.cz ve Správě: Nastavení, Přístupy.",
       "user.boxesOf": "Oprávnění: {name}",
       "user.loadFail": "Seznam se nepodařilo načíst.",
       "list.edit": "Upravit",
@@ -192,6 +194,7 @@
       "list.none": "Nic nenalezeno.",
       "list.more": "… a dalších {n}. Upřesněte hledání.",
       "list.delAsk": "Opravdu smazat aktualitu „{t}“? Zmizí z webu asi za minutu.",
+      "list.changedAsk": "„{t}“: od chvíle, kdy se načetl tento seznam, tu někdo něco změnil. Naposledy: {a}. Smazat i tak?",
       "list.deleting": "Maže se…",
       "list.deleted": "Smazáno: {t}. Z webu zmizí asi za minutu.",
       "loading": "Načítá se…",
@@ -245,6 +248,7 @@
       "ev.upcoming": "nadcházející",
       "ev.none": "Zatím žádné události.",
       "ev.delAsk": "Opravdu smazat událost „{t}“?",
+      "ev.stale": "Událost mezitím změnil někdo jiný. Zkopírujte si svůj text, otevřete ji znovu v seznamu a doplňte ho.",
       "ev.deleted": "Smazáno: {t}. Z webu zmizí asi za minutu.",
       "ev.needTitle": "Vyplňte prosím název a začátek události.",
       "ev.endBefore": "Konec události nemůže být před začátkem.",
@@ -375,6 +379,7 @@
       "lang.label": "Language",
       "err.login": "The e-mail (name) or password is incorrect.",
       "err.busy": "Too many attempts. Please try again in a minute.",
+      "err.stale": "Somebody else has changed this news item meanwhile. Copy your text, open the item again and add it.",
       "err.session": "Your session has expired. Please sign in again.",
       "err.type": "Only photos (JPG, PNG, WebP) and PDFs can be uploaded.",
       "err.size": "The file is too large even after shrinking (3 MB at most). Please split the PDF or reduce its images.",
@@ -391,7 +396,7 @@
       "link.expired": "The link is no longer valid. Please have a new one sent.",
       "code.sent": "The code is on its way to your mailbox.",
       "code.bad": "The code is incorrect or has expired. Please have a new one sent.",
-      "forgot.sent": "If the e-mail address is registered, a link will arrive shortly (valid for 3 days). Also check your spam folder.",
+      "forgot.sent": "If the e-mail address is registered, a link will arrive shortly (valid for 1 hour). Also check your spam folder.",
       "reset.done": "The password has been set. Please now sign in with your e-mail and the new password.",
       "reset.bad": "The link is no longer valid or the password is shorter than 10 characters.",
       "pw.wrong": "The current password is incorrect.",
@@ -425,6 +430,7 @@
       "user.saved": "Saved: {name}",
       "user.last": "Not possible: this is the last person who can manage users.",
       "user.notYours": "You cannot change this user (they have permissions outside the Youth website).",
+      "user.elsewhere": "This person also has rights on the main website. Change their access at www.maltezskyrad.cz in Administration: Settings, Access.",
       "user.boxesOf": "Permissions: {name}",
       "user.loadFail": "The list could not be loaded.",
       "list.edit": "Edit",
@@ -436,6 +442,7 @@
       "list.none": "Nothing found.",
       "list.more": "… and {n} more. Narrow down the search.",
       "list.delAsk": "Really delete the news item “{t}”? It will disappear from the website after about a minute.",
+      "list.changedAsk": "“{t}” has changed since you opened this list. Last edited by: {a}. Delete it anyway?",
       "list.deleting": "Deleting…",
       "list.deleted": "Deleted: {t}. It will disappear from the website after about a minute.",
       "loading": "Loading…",
@@ -489,6 +496,7 @@
       "ev.upcoming": "upcoming",
       "ev.none": "No events yet.",
       "ev.delAsk": "Really delete the event “{t}”?",
+      "ev.stale": "Somebody else has changed this event meanwhile. Copy your text, open the event again from the list and add it.",
       "ev.deleted": "Deleted: {t}. It will disappear from the website after about a minute.",
       "ev.needTitle": "Please fill in the name and the start of the event.",
       "ev.endBefore": "The end of the event cannot be before its start.",
@@ -619,6 +627,7 @@
       "lang.label": "Sprache",
       "err.login": "E-Mail (Name) oder Passwort stimmen nicht.",
       "err.busy": "Zu viele Versuche. Bitte versuchen Sie es in einer Minute erneut.",
+      "err.stale": "Jemand anderes hat diese Meldung inzwischen geändert. Kopieren Sie Ihren Text, öffnen Sie die Meldung erneut und ergänzen Sie ihn.",
       "err.session": "Die Anmeldung ist abgelaufen. Bitte melden Sie sich erneut an.",
       "err.type": "Es können nur Fotos (JPG, PNG, WebP) und PDFs hochgeladen werden.",
       "err.size": "Die Datei ist auch nach dem Verkleinern zu groß (höchstens 3 MB). Bitte teilen Sie das PDF auf oder verkleinern Sie seine Bilder.",
@@ -635,7 +644,7 @@
       "link.expired": "Der Link ist nicht mehr gültig. Bitte lassen Sie sich einen neuen senden.",
       "code.sent": "Der Code ist auf dem Weg in Ihr Postfach.",
       "code.bad": "Der Code stimmt nicht oder ist abgelaufen. Bitte lassen Sie sich einen neuen senden.",
-      "forgot.sent": "Ist die E-Mail-Adresse eingetragen, kommt gleich ein Link an (3 Tage gültig). Prüfen Sie auch den Spam-Ordner.",
+      "forgot.sent": "Ist die E-Mail-Adresse eingetragen, kommt gleich ein Link an (1 Stunde gültig). Prüfen Sie auch den Spam-Ordner.",
       "reset.done": "Das Passwort ist festgelegt. Bitte melden Sie sich jetzt mit E-Mail und neuem Passwort an.",
       "reset.bad": "Der Link ist nicht mehr gültig oder das Passwort hat weniger als 10 Zeichen.",
       "pw.wrong": "Das aktuelle Passwort stimmt nicht.",
@@ -669,6 +678,7 @@
       "user.saved": "Gespeichert: {name}",
       "user.last": "Nicht möglich: dies ist die letzte Person, die Benutzer verwalten kann.",
       "user.notYours": "Sie können diesen Benutzer nicht ändern (er hat Berechtigungen außerhalb der Website der Jugend).",
+      "user.elsewhere": "Diese Person hat auch Rechte auf der Hauptwebsite. Ihren Zugang ändern Sie auf www.maltezskyrad.cz in der Verwaltung: Einstellungen, Zugriffe.",
       "user.boxesOf": "Berechtigungen: {name}",
       "user.loadFail": "Die Liste konnte nicht geladen werden.",
       "list.edit": "Bearbeiten",
@@ -680,6 +690,7 @@
       "list.none": "Nichts gefunden.",
       "list.more": "… und {n} weitere. Grenzen Sie die Suche ein.",
       "list.delAsk": "Meldung „{t}“ wirklich löschen? Sie verschwindet nach etwa einer Minute von der Website.",
+      "list.changedAsk": "„{t}“ wurde geändert, seit Sie diese Liste geöffnet haben. Zuletzt bearbeitet von: {a}. Trotzdem löschen?",
       "list.deleting": "Wird gelöscht…",
       "list.deleted": "Gelöscht: {t}. Von der Website verschwindet sie nach etwa einer Minute.",
       "loading": "Wird geladen…",
@@ -733,6 +744,7 @@
       "ev.upcoming": "bevorstehend",
       "ev.none": "Noch keine Termine.",
       "ev.delAsk": "Termin „{t}“ wirklich löschen?",
+      "ev.stale": "Jemand anderes hat diesen Termin inzwischen geändert. Kopieren Sie Ihren Text, öffnen Sie den Termin erneut in der Liste und ergänzen Sie ihn.",
       "ev.deleted": "Gelöscht: {t}. Von der Website verschwindet er nach etwa einer Minute.",
       "ev.needTitle": "Bitte füllen Sie Name und Beginn des Termins aus.",
       "ev.endBefore": "Das Ende des Termins darf nicht vor dem Beginn liegen.",
@@ -863,6 +875,7 @@
       "lang.label": "Langue",
       "err.login": "L’e-mail (le nom) ou le mot de passe est incorrect.",
       "err.busy": "Trop de tentatives. Veuillez réessayer dans une minute.",
+      "err.stale": "Quelqu’un d’autre a modifié cette actualité entre-temps. Copiez votre texte, rouvrez l’actualité et ajoutez-le.",
       "err.session": "Votre session a expiré. Veuillez vous reconnecter.",
       "err.type": "Seuls les photos (JPG, PNG, WebP) et les PDF peuvent être téléversés.",
       "err.size": "Le fichier est trop volumineux même après réduction (3 Mo au maximum). Veuillez scinder le PDF ou réduire ses images.",
@@ -879,7 +892,7 @@
       "link.expired": "Le lien n’est plus valable. Veuillez en demander un nouveau.",
       "code.sent": "Le code est en route vers votre boîte e-mail.",
       "code.bad": "Le code est incorrect ou a expiré. Veuillez en demander un nouveau.",
-      "forgot.sent": "Si l’adresse e-mail est enregistrée, un lien vous parviendra dans un instant (valable 3 jours). Vérifiez aussi vos courriers indésirables.",
+      "forgot.sent": "Si l’adresse e-mail est enregistrée, un lien vous parviendra dans un instant (valable 1 heure). Vérifiez aussi vos courriers indésirables.",
       "reset.done": "Le mot de passe est défini. Veuillez maintenant vous connecter avec votre e-mail et le nouveau mot de passe.",
       "reset.bad": "Le lien n’est plus valable ou le mot de passe compte moins de 10 caractères.",
       "pw.wrong": "Le mot de passe actuel est incorrect.",
@@ -913,6 +926,7 @@
       "user.saved": "Enregistré : {name}",
       "user.last": "Impossible : c’est la dernière personne qui peut gérer les utilisateurs.",
       "user.notYours": "Vous ne pouvez pas modifier cet utilisateur (il a des autorisations hors du site de la Jeunesse).",
+      "user.elsewhere": "Cette personne a aussi des droits sur le site principal. Modifiez son accès sur www.maltezskyrad.cz dans l’Administration : Paramètres, Accès.",
       "user.boxesOf": "Autorisations : {name}",
       "user.loadFail": "La liste n’a pas pu être chargée.",
       "list.edit": "Modifier",
@@ -924,6 +938,7 @@
       "list.none": "Aucun résultat.",
       "list.more": "… et {n} autres. Affinez la recherche.",
       "list.delAsk": "Supprimer vraiment l’actualité « {t} » ? Elle disparaîtra du site au bout d’une minute environ.",
+      "list.changedAsk": "« {t} » a changé depuis que vous avez ouvert cette liste. Dernière modification : {a}. Supprimer quand même ?",
       "list.deleting": "Suppression…",
       "list.deleted": "Supprimée : {t}. Elle disparaîtra du site au bout d’une minute environ.",
       "loading": "Chargement…",
@@ -977,6 +992,7 @@
       "ev.upcoming": "à venir",
       "ev.none": "Aucun événement pour le moment.",
       "ev.delAsk": "Supprimer vraiment l’événement « {t} » ?",
+      "ev.stale": "Quelqu’un d’autre a modifié cet événement entre-temps. Copiez votre texte, rouvrez l’événement dans la liste et ajoutez-le.",
       "ev.deleted": "Supprimé : {t}. Il disparaîtra du site au bout d’une minute environ.",
       "ev.needTitle": "Veuillez renseigner le nom et le début de l’événement.",
       "ev.endBefore": "La fin de l’événement ne peut pas précéder son début.",
@@ -1107,6 +1123,7 @@
       "lang.label": "Lingua",
       "err.login": "L’e-mail (nome) o la password non sono corretti.",
       "err.busy": "Troppi tentativi. La preghiamo di riprovare tra un minuto.",
+      "err.stale": "Nel frattempo qualcun altro ha modificato questa notizia. Copi il Suo testo, riapra la notizia e lo aggiunga.",
       "err.session": "La sessione è scaduta. La preghiamo di accedere di nuovo.",
       "err.type": "Si possono caricare solo foto (JPG, PNG, WebP) e PDF.",
       "err.size": "Il file è troppo grande anche dopo la riduzione (al massimo 3 MB). La preghiamo di dividere il PDF o di ridurne le immagini.",
@@ -1123,7 +1140,7 @@
       "link.expired": "Il link non è più valido. La preghiamo di farsene inviare uno nuovo.",
       "code.sent": "Il codice sta arrivando nella sua casella e-mail.",
       "code.bad": "Il codice non è corretto o è scaduto. La preghiamo di farsene inviare uno nuovo.",
-      "forgot.sent": "Se l’indirizzo e-mail è registrato, tra poco arriverà un link (valido 3 giorni). Controlli anche la posta indesiderata.",
+      "forgot.sent": "Se l’indirizzo e-mail è registrato, tra poco arriverà un link (valido 1 ora). Controlli anche la posta indesiderata.",
       "reset.done": "La password è impostata. Ora acceda con l’e-mail e la nuova password.",
       "reset.bad": "Il link non è più valido o la password ha meno di 10 caratteri.",
       "pw.wrong": "La password attuale non è corretta.",
@@ -1157,6 +1174,7 @@
       "user.saved": "Salvato: {name}",
       "user.last": "Impossibile: è l’ultima persona che può gestire gli utenti.",
       "user.notYours": "Non può modificare questo utente (ha autorizzazioni fuori dal sito della Gioventù).",
+      "user.elsewhere": "Questa persona ha diritti anche sul sito principale. Modifichi il suo accesso su www.maltezskyrad.cz nell’Amministrazione: Impostazioni, Accessi.",
       "user.boxesOf": "Autorizzazioni: {name}",
       "user.loadFail": "Impossibile caricare l’elenco.",
       "list.edit": "Modifica",
@@ -1168,6 +1186,7 @@
       "list.none": "Nessun risultato.",
       "list.more": "… e altre {n}. Restringa la ricerca.",
       "list.delAsk": "Eliminare davvero la notizia «{t}»? Scomparirà dal sito dopo circa un minuto.",
+      "list.changedAsk": "«{t}» è cambiata da quando ha aperto questo elenco. Ultima modifica: {a}. Eliminarla comunque?",
       "list.deleting": "Eliminazione in corso…",
       "list.deleted": "Eliminata: {t}. Scomparirà dal sito dopo circa un minuto.",
       "loading": "Caricamento…",
@@ -1221,6 +1240,7 @@
       "ev.upcoming": "in arrivo",
       "ev.none": "Ancora nessun evento.",
       "ev.delAsk": "Eliminare davvero l’evento «{t}»?",
+      "ev.stale": "Nel frattempo qualcun altro ha modificato questo evento. Copi il Suo testo, riapra l’evento dall’elenco e lo aggiunga.",
       "ev.deleted": "Eliminato: {t}. Scomparirà dal sito dopo circa un minuto.",
       "ev.needTitle": "La preghiamo di compilare nome e inizio dell’evento.",
       "ev.endBefore": "La fine dell’evento non può precedere il suo inizio.",
@@ -1282,7 +1302,7 @@
   function msg(el, text, kind) { el.textContent = text || ""; el.hidden = !text; el.className = "ne-msg" + (kind ? " ne-msg--" + kind : ""); }
   // messages are looked up when used, so they follow the chosen language
   var ERR = {};
-  ["login", "busy", "session", "type", "size", "missing", "config", "gone", "forbidden", "server", "2fa"].forEach(function (k) { Object.defineProperty(ERR, k, { get: function () { return T("err." + k); } }); });
+  ["login", "busy", "stale", "session", "type", "size", "missing", "config", "gone", "forbidden", "server", "2fa"].forEach(function (k) { Object.defineProperty(ERR, k, { get: function () { return T("err." + k); } }); });
   Object.defineProperty(ERR, 0, { get: function () { return T("err.net"); } });
   var errorOf = function (r) { return ERR[r.body && r.body.error] || ERR[r.status] || ERR.server; };
   function signedOut(r) { if (r && r.status === 401) show(null); }
@@ -1329,12 +1349,15 @@
   call().then(function (r) {
     state.auth = r.body.auth;
     if (state.auth === "better-auth") { var f = login.name; f.type = "email"; f.autocomplete = "email"; f.previousElementSibling.setAttribute("data-i18n", "login.email"); applyLang(); $("#ne-forgot-link").hidden = false; }
-    show(r.body.user, r.body);
-    // the link from the e-mail lands here as ?token=… (or ?error=INVALID_TOKEN when it expired)
-    var q = new URLSearchParams(location.search);
-    if (state.auth === "better-auth" && !r.body.user && (q.get("token") || q.get("error"))) {
+    // the link from the e-mail lands here as ?token=… (or ?error=INVALID_TOKEN when it expired). With a token the password form shows even
+    // when somebody is signed in here: a link sent by the other site signs them out only there
+    var q = new URLSearchParams(location.search), token = state.auth === "better-auth" && q.get("token"), user = token ? null : r.body.user;
+    show(user, r.body);
+    // the "that wasn't me" button of the new-place alert: ask for a new password, or signed in one's own password form
+    if (state.auth === "better-auth" && q.has("forgot")) { history.replaceState(null, "", location.pathname); if (r.body.user) { if (!app.hidden) tab("users"); } else screen($("#ne-forgot")); }
+    if (state.auth === "better-auth" && !user && (token || q.get("error"))) {
       history.replaceState(null, "", location.pathname);
-      if (q.get("token")) { state.resetToken = q.get("token"); screen($("#ne-reset")); }
+      if (token) { state.resetToken = token; screen($("#ne-reset")); }
       else { screen($("#ne-forgot")); msg($("#ne-forgot-msg"), T("link.expired"), "error"); }
     }
   }, function () { show(null); });
@@ -1496,7 +1519,13 @@
       f.reset(); screen(login); msg($("#ne-login-msg"), T("reset.done"));
     }, function (r) { msg($("#ne-reset-msg"), r.status === 400 ? T("reset.bad") : errorOf(r), "error"); });
   });
-  $("#ne-logout").addEventListener("click", function () { (state.auth === "better-auth" ? authCall("sign-out") : call({ action: "logout" })).then(function () { location.reload(); }); });
+  // signing out here signs out of Správa too: what it kept in this browser goes as well (admin/src/keep.ts, admin/src/draft.ts)
+  function forget() {
+    [["localStorage", "sprava.keep."], ["sessionStorage", "sprava."]].forEach(function (x) {
+      try { var s = window[x[0]]; Object.keys(s).forEach(function (k) { if (k.indexOf(x[1]) === 0) s.removeItem(k); }); } catch (e) {}
+    });
+  }
+  $("#ne-logout").addEventListener("click", function () { (state.auth === "better-auth" ? authCall("sign-out") : call({ action: "logout" })).then(function () { forget(); location.reload(); }); });
 
   function categories(cats) {
     var box = $("#ne-cats");
@@ -1585,7 +1614,7 @@
     return busy(fetch("/api/team/?action=" + action + "&scope=cmm", data ? { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : { credentials: "same-origin" }))
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return r.ok ? b : Promise.reject(b.error || r.status); }); });
   }
-  var teamErr = function (e) { return e === "exists" ? T("user.exists") : e === "last" ? T("user.last") : e === "forbidden" ? T("user.notYours") : ERR[e] || ERR.server; };
+  var teamErr = function (e) { return e === "exists" ? T("user.exists") : e === "last" ? T("user.last") : e === "elsewhere" ? T("user.elsewhere") : e === "forbidden" ? T("user.notYours") : ERR[e] || ERR.server; };
   var presetOf = function (p) { for (var k in PRESET) if (PRESET[k].length === p.length && PRESET[k].every(function (x) { return p.indexOf(x) >= 0; })) return k; return null; };
   var held = function (p) { return (state.mine || []).indexOf(p) >= 0; };
   // the three boxes as checkboxes; only those the signed-in person holds can be ticked
@@ -1713,13 +1742,16 @@
   }
   $("#ne-search").addEventListener("input", function () { if (posts) render(); });
 
-  function del(p, li) {
-    if (!confirm(T("list.delAsk", { t: p.title }))) return;
+  function del(p, li, base) {  // base: the changed post, after asking a second time
+    if (!base && !confirm(T("list.delAsk", { t: p.title }))) return;
     var b = li.querySelector(".ne-del"); b.disabled = true; b.textContent = T("list.deleting");
-    call({ action: "delete", path: p.path }).then(function () {
+    call({ action: "delete", path: p.path, base: base || p.base }).then(function () {
       try { sessionStorage.setItem(GONE, JSON.stringify(gone().concat(p.path))); } catch (e) {}
       li.remove(); msg($("#ne-list-msg"), T("list.deleted", { t: p.title }));
-    }, function (r) { b.disabled = false; b.textContent = T("list.del"); msg($("#ne-list-msg"), errorOf(r), "error"); signedOut(r); });
+    }, function (r) {
+      b.disabled = false; b.textContent = T("list.del");
+      if (r.body && r.body.error === "changed") { if (confirm(T("list.changedAsk", { t: p.title, a: r.body.by || "–" }))) del(p, li, r.body.base); return; }
+      msg($("#ne-list-msg"), errorOf(r), "error"); signedOut(r); });
   }
 
   function edit(p) {
@@ -2025,7 +2057,7 @@
       categories: Array.prototype.map.call(editor.querySelectorAll('input[name="cat"]:checked'), function (c) { return c.value; }), files: state.files,
       draft: $("#ne-draft-flag").checked };
     if (state.features.pin) data.pinned = $("#ne-pin").checked;
-    if (ed) data.path = ed.path;
+    if (ed) { data.path = ed.path; data.base = ed.base; }
     if (!data.title.trim() || (!locked && !html.replace(/<(?!img)[^>]*>/g, "").trim())) return msg(out, ERR.missing, "error");
     b.disabled = true; msg(out, ed ? T("pub.saving") : T("pub.publishing"));
     call(data).then(function (r) {
@@ -2082,10 +2114,13 @@
     var d = new Date(); $("#ne-ev-start").value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T08:00"; $("#ne-ev-end").value = "";
   }
   $("#ne-ev-cancel").addEventListener("click", resetEvent);
-  function delEvent(e, li) {
-    if (!confirm(T("ev.delAsk", { t: e.title }))) return;
-    call({ action: "event-delete", url: e.url }).then(function () { eventsCache = eventsCache.filter(function (x) { return x.url !== e.url; }); li.remove(); msg(evMsg, T("ev.deleted", { t: e.title })); },
-      function (r) { msg(evMsg, errorOf(r), "error"); signedOut(r); });
+  function delEvent(e, li, base) {
+    if (!base && !confirm(T("ev.delAsk", { t: e.title }))) return;
+    call({ action: "event-delete", url: e.url, base: base || e.base }).then(function () { eventsCache = eventsCache.filter(function (x) { return x.url !== e.url; }); li.remove(); msg(evMsg, T("ev.deleted", { t: e.title })); },
+      function (r) {
+        if (r.body && r.body.error === "changed") { if (confirm(T("list.changedAsk", { t: e.title, a: r.body.by || "–" }))) delEvent(e, li, r.body.base); return; }
+        msg(evMsg, errorOf(r), "error"); signedOut(r);
+      });
   }
   evForm.addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -2095,12 +2130,18 @@
     var desc = $("#ne-ev-desc").value.trim().split(/\n{2,}/).filter(Boolean).map(function (p) {
       return "<p>" + p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>") + "</p>"; }).join("");
     var data = { action: "event", title: $("#ne-ev-title").value, start: start.replace("T", " "), end: end.replace("T", " "), allDay: $("#ne-ev-allday").checked, place: $("#ne-ev-place").value, description: desc };
-    if (state.event) data.url = state.event.url;
+    if (state.event) { data.url = state.event.url; data.base = state.event.base; }
     b.disabled = true; msg(evMsg, T("pub.saving"));
     call(data).then(function (r) {
       eventsCache = eventsCache.filter(function (x) { return x.url !== r.body.url; }).concat([r.body.event]);
       msg(evMsg, T(state.event ? "ev.saved" : "ev.added", { t: r.body.event.title })); resetEvent(); renderEvents();
-    }, function (r) { msg(evMsg, errorOf(r), "error"); signedOut(r); }).then(function () { b.disabled = false; });
+    }, function (r) {
+      if (r.body && r.body.error === "stale") {  // what is typed stays; the list under it shows the event as it is now
+        msg(evMsg, T("ev.stale"), "error");
+        return call({ action: "events" }).then(function (x) { eventsCache = x.body.events || []; renderEvents(); }, function () {});
+      }
+      msg(evMsg, errorOf(r), "error"); signedOut(r);
+    }).then(function () { b.disabled = false; });
   });
   $("#ne-ev-allday").addEventListener("change", function () {
     var all = this.checked; ["#ne-ev-start", "#ne-ev-end"].forEach(function (s) { var i = $(s); if (all && i.value) i.value = i.value.slice(0, 10) + (s.indexOf("start") > 0 ? "T00:00" : "T23:59"); });

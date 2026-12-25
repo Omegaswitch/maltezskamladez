@@ -1,11 +1,12 @@
-// /api/team: user management for holders of access.main (Správa → Přístupy) and access.cmm (the Mládež news editor's Users
-// panel). The same file runs on both sites (maltezskyrad and maltezskamladez); it needs only api/_auth.mjs and _perms.js (with _sites.js).
-//   GET  ?action=users[&scope=cmm]                  the people of the caller's lists (scope=cmm: Mládež news only), removed ones too
+// /api/team: user management for holders of access.cmm (the Users panel of the Mládež news editor). This site's own copy: it knows only people and
+// boxes of Mládež (api/_perms.js CMM). Anybody with a right on the main site is changed there, in Správa → Přístupy, where the e-mailed code is asked
+// for first; here the answer is 403 "elsewhere". It needs only api/_auth.mjs and _perms.js (with _sites.js).
+//   GET  ?action=users                              the people of Mládež, removed ones too
 //   POST ?action=invite  { name, email, lang, perms } a new account with these boxes and an invitation e-mail
 //   POST ?action=set     { userId, perms }           new boxes (also gives a removed person access again)
 //   POST ?action=resend  { userId }                  the invitation / password link again
 //   POST ?action=remove  { userId }                  ban (reversible) and no boxes; their sessions end
-// Rules (api/_perms.js mayManage): a manager handles only people of their lists whose boxes are all their own, and gives only
+// (scope=cmm in the address, sent by the editor, is no longer needed.) Rules (api/_perms.js mayManage): a manager handles only people of their lists whose boxes are all their own, and gives only
 // boxes they hold. The last holder of access.main / access.cmm and the last Hlavní správce (owner) cannot lose it. Better Auth's
 // own /api/auth/admin/* stays for the owner only (adminRoles); every change here is written to audit_log with who did it.
 const P = require("./_perms.js");
@@ -77,7 +78,6 @@ const mainOrigin = (req) => (/^cmm\./.test(String(req.headers.host || "")) ? und
 module.exports = async (req, res) => {
   try {
     const action = (() => { try { return new URL(req.url || "/", "http://x").searchParams.get("action") || ""; } catch { return ""; } })();
-    const scopeParam = /[?&]scope=cmm(?:&|$)/.test(req.url || "") ? "cmm" : null;
     if (!["users", "invite", "set", "resend", "remove"].includes(action)) return json(res, 400, { error: "action" });
     if (req.method !== (action === "users" ? "GET" : "POST")) { res.setHeader("Allow", action === "users" ? "GET" : "POST"); return json(res, 405, { error: "method" }); }
     if (req.method === "POST") {
@@ -88,12 +88,12 @@ module.exports = async (req, res) => {
     if (!process.env.DATABASE_URL && !testSession) return json(res, 503, { error: "config" });
     if (!testSession && !/session_token=/.test(req.headers.cookie || "")) return json(res, 401, { error: "signin" });  // signed out: the database is not woken
     const { auth, pool } = await loadAuth();
-    await P.tableReady(pool);
-    const me = await session(req, pool);
+    const me = await session(req, pool);  // a made-up cookie fails its signature here, before any query
     if (!me) return json(res, 401, { error: "signin" });
-    if (!MANAGE.some((p) => P.has(me.perms, p))) return json(res, 403, { error: "forbidden" });
+    await P.tableReady(pool);
+    if (!P.has(me.perms, "access.cmm")) return json(res, 403, { error: "forbidden" });
     const all = await everyone(pool);
-    const inScope = (u) => (scopeParam ? P.scopeOf(u.perms, u.sites) === "cmm" : true) && P.has(me.perms, P.scopeOf(u.perms, u.sites) === "cmm" ? "access.cmm" : "access.main");
+    const inScope = (u) => P.scopeOf(u.perms, u.sites) === "cmm" && u.role !== "owner";
 
     if (action === "users") return json(res, 200, { me: { id: me.id, perms: me.perms }, users: all.filter(inScope).map((u) => out(me, u)) });
 
@@ -103,8 +103,10 @@ module.exports = async (req, res) => {
       const lang = LANGS.includes(body.lang) ? body.lang : "cs";
       if (!name || name.length > 100 || email.length > 254 || !EMAIL.test(email) || !perms || !perms.length) return json(res, 400, { error: "invalid" });
       const { sites } = P.legacyOf(perms);
-      if (!P.mayManage(me.perms, perms, sites) || (scopeParam && P.scopeOf(perms, sites) !== "cmm")) return json(res, 403, { error: "forbidden" });
-      if (all.some((u) => u.email.toLowerCase() === email)) return json(res, 409, { error: "exists" });
+      if (P.scopeOf(perms, sites) !== "cmm") return json(res, 403, { error: "elsewhere" });
+      if (!P.mayManage(me.perms, perms, sites)) return json(res, 403, { error: "forbidden" });
+      const there = all.find((u) => u.email.toLowerCase() === email);
+      if (there) return json(res, 409, { error: inScope(there) ? "exists" : "elsewhere" });
       const u = await ctx.internalAdapter.createUser({ name, email, emailVerified: false, role: P.legacyOf(perms).role, lang }, { method: "admin" });
       await save(pool, ctx, actorOf(me), { id: u.id }, perms);
       await audit(pool, me, "user invited", `${name} <${email}>, perms ${perms.join(" ")}, lang ${lang}`);
@@ -115,7 +117,8 @@ module.exports = async (req, res) => {
 
     const target = all.find((u) => u.id === body.userId);
     if (typeof body.userId !== "string" || !target) return json(res, 404, { error: "gone" });
-    if (!inScope(target) || !P.mayManage(me.perms, target.perms, target.sites)) return json(res, 403, { error: "forbidden" });
+    if (!inScope(target)) return json(res, 403, { error: "elsewhere" });
+    if (!P.mayManage(me.perms, target.perms, target.sites)) return json(res, 403, { error: "forbidden" });
 
     if (action === "resend") {
       if (target.banned) return json(res, 409, { error: "removed" });
@@ -128,7 +131,8 @@ module.exports = async (req, res) => {
     if (action === "remove" && target.id === me.id) return json(res, 403, { error: "self" });
     if (action === "set" && !next.length) return json(res, 400, { error: "invalid" });  // no boxes at all is "remove"
     // the person as they would be: still on a list of this manager and within their boxes
-    if (next.length && (!P.mayManage(me.perms, next, target.sites) || (scopeParam && P.scopeOf(next, target.sites) !== "cmm"))) return json(res, 403, { error: "forbidden" });
+    if (next.length && P.scopeOf(next, target.sites) !== "cmm") return json(res, 403, { error: "elsewhere" });
+    if (next.length && !P.mayManage(me.perms, next, target.sites)) return json(res, 403, { error: "forbidden" });
     const last = lastHolder(all, target, next);
     if (last) return json(res, 409, { error: "last", perm: last });
     await save(pool, ctx, actorOf(me), target, next);
