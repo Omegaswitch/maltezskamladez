@@ -15,7 +15,7 @@ count(Client);
 const site = (root, host, secret) => ({ root, host, use() { process.env.BETTER_AUTH_URL = `https://${host}`; process.env.BETTER_AUTH_SECRET = secret; },
   async load() { if (this.auth) return this; this.use(); this.handler = require(path.join(root, "api/auth.js")); const m = await import(path.join(root, "api/_auth.mjs")); this.auth = m.auth; this.pool = m.pool; this.ctx = await m.auth.$context; return this; } });
 const CMM = site(path.join(__dirname, ".."), "cmm.maltezskyrad.cz", "c".repeat(20) + "mm-secret-for-tests"), MAIN = process.env.MAIN_SITE && site(path.resolve(process.env.MAIN_SITE), "www.maltezskyrad.cz", "m".repeat(20) + "ain-secret-for-tests");
-const editor = (s) => `https://${s.host}/pridat-aktualitu/`;
+const editor = (s) => `https://${s.host}/sprava/`;
 const t = (n, fn, need = true) => test(n, async (c) => {
   if (!need) return c.skip("MAIN_SITE is not set");
   const db = new Client({ connectionString: process.env.DATABASE_URL });
@@ -102,7 +102,7 @@ t("forgotten password 1 hour and the code asked; invitation 3 days without a sec
   assert.strictEqual((await b.go(CMM, "reset-password", { token: inv.token, newPassword: NEW })).status, 200);
   assert.strictEqual(await b.signIn(CMM, i.email, NEW), false);
   await new Browser("10.67.1.1").signIn(CMM, p.email, NEW); await new Browser("10.67.1.2").signIn(CMM, p.email, NEW);
-  assert.ok(sent.at(-1).html.includes(`https://${CMM.host}/pridat-aktualitu/?forgot=1`) && !/reset-password/.test(sent.at(-1).html));
+  assert.ok(sent.at(-1).html.includes(`https://${CMM.host}/sprava/?forgot=1#/ucet`) && !/reset-password/.test(sent.at(-1).html));
   await gone(p, i);
 });
 
@@ -124,3 +124,18 @@ t("both sites, one account: a reset started on one and finished on the other, tr
     await gone(p, x, i);
   }
 }, !!MAIN && "main");
+
+t("a session ended by the server: the first sign-in after it works at once, on a known device and on a new one", async () => {
+  const p = await person("Vypršel Večer"), known = new Browser(), other = new Browser();
+  await known.signIn(CMM, p.email); await other.signIn(CMM, p.email);
+  for (const how of [`delete from "session" where "userId" = $1`, `update "session" set "expiresAt" = now() - interval '1 minute' where "userId" = $1`]) {
+    if (!known.signedIn(CMM)) await known.signIn(CMM, p.email);
+    await q(how, [p.id]); assert.ok(known.signedIn(CMM), "the browser still holds the old cookie");
+    assert.strictEqual(await known.signIn(CMM, p.email), false, "a known device needs no code"); assert.ok(known.signedIn(CMM), "the new cookie was deleted again"); assert.strictEqual((await known.go(CMM, "my-settings")).status, 200);
+    await q(how, [p.id]); for (const k of [...other.jar(CMM).keys()]) if (/trust_device/.test(k)) other.jar(CMM).delete(k);
+    assert.strictEqual(await other.signIn(CMM, p.email), true, "a new device still needs the code"); assert.strictEqual((await other.go(CMM, "my-settings")).status, 200);
+    // a wrong password with an old cookie opens nothing
+    await q(how, [p.id]); assert.strictEqual((await known.go(CMM, "sign-in/email", { email: p.email, password: "Spatne-heslo-9" })).status, 401); assert.strictEqual((await known.go(CMM, "my-settings")).status, 401);
+  }
+  await gone(p);
+});

@@ -62,8 +62,8 @@ const mayManage = (m, perms, sites) => {
   const scope = scopeOf(perms, sites);
   return has(m, scope === "cmm" ? "access.cmm" : "access.main") && subset(perms, m);
 };
-// where the invitation link lands: the back office, the main site's news editor, or the Mládež editor
-const landing = (perms, mainOrigin = "https://www.maltezskyrad.cz") => (sprava(perms) ? mainOrigin + "/sprava/" : has(perms, "news.main") ? mainOrigin + "/pridat-aktualitu/" : SITES.SITES.cmm.editor);
+// where the invitation link lands: the back office of the main site, or that of Mládež
+const landing = (perms, mainOrigin = "https://www.maltezskyrad.cz") => (sprava(perms) || has(perms, "news.main") ? mainOrigin + "/sprava/" : SITES.SITES.cmm.editor);
 
 const TABLE = "create table if not exists user_perms (user_id text primary key, perms text[] not null default '{}', updated_at timestamptz not null default now(), updated_by text)";
 let ready = null;

@@ -38,7 +38,7 @@ Date: 15 November 2026. Scope: the live site (read-only observation; nothing was
 | `Cross-Origin-Opener-Policy` | `same-origin` |
 | `X-Frame-Options` | `DENY` |
 
-- `/api/*` and `/pridat-aktualitu/*` are `no-store` and `noindex`.
+- `/api/*` and `/sprava/*` are `no-store` and `noindex`.
 - `style-src` allows `'unsafe-inline'` because the AddCal web component injects styles. No inline scripts are used; the only `<script>` without `src` is the JSON-LD data block on the home pages, which is never executed.
 
 **Third parties**

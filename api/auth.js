@@ -5,7 +5,7 @@ const sameOrigin = (req) => {
   try { return !!req.headers.origin && new URL(req.headers.origin).host === req.headers.host; } catch { return false; }
 };
 
-// The only endpoints open to the world: what the news editor (static/js/news-editor.js) calls, as on the main site, with which
+// The only endpoints open to the world: what the back office (static/sprava, built in the main repository) calls, as on the main site, with which
 // the accounts are shared (Správa there also uses admin/remove-user). Better Auth has some forty more
 // (acting as another user, setting a role or a password, …); people are managed through api/team.js, which checks boxes and logs.
 // Everything here that changes an account is in audit_log (api/_authlog.mjs).

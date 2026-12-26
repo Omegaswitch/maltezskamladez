@@ -1,4 +1,4 @@
-// Better Auth for /pridat-aktualitu/: e-mail + password sign-in, sessions and roles (editor/admin) kept in Postgres.
+// Better Auth for /sprava/: e-mail + password sign-in, sessions and roles (editor/admin) kept in Postgres.
 // Files starting with "_" are not routes on Vercel; api/auth/[...all].js serves this at /api/auth/*.
 // Env: DATABASE_URL (Postgres, e.g. Neon), BETTER_AUTH_SECRET (long random string), BETTER_AUTH_URL (site origin),
 //      RESEND_API_KEY and MAIL_FROM for the e-mails below.
