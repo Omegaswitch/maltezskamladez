@@ -100,7 +100,9 @@ def withheld_media():
     for f in list((CONTENT / "pages").rglob("*.html")) + list((CONTENT / "translations").glob("*.json")) + [CONTENT / "site.json", CONTENT / "i18n.json", CONTENT / "events.json"]:
         if f.exists():
             shown |= media_refs(f.read_text(encoding="utf-8"))
-    return {m for m in hidden - shown if (STATIC / m.lstrip("/")).is_file()}
+    out = {m for m in hidden - shown if (STATIC / m.lstrip("/")).is_file()}
+    small = {m.replace("/media/", "/media/nahled/", 1) + ".jpg" for m in out}  # and their small pictures (api/news.js thumbOf)
+    return out | {m for m in small if (STATIC / m.lstrip("/")).is_file()}
 EVENTS_FILE = CONTENT / "events.json"
 EVENTS = sorted(json.loads(EVENTS_FILE.read_text(encoding="utf-8")), key=lambda e: e["start"]) if EVENTS_FILE.exists() else []
 if "MONTHS_SHORT" not in globals():

@@ -200,6 +200,9 @@ async function notify(subject, html) {
 
 // ---------------------------------------------------------------- files
 
+// the small picture of a main photo, for the list of posts (tools/make_thumbs.py made those of the older ones)
+const thumbOf = (url) => url.replace(/^\/media\//, "/media/nahled/") + ".jpg";
+
 async function upload(body) {
   const type = TYPES[body.type] ? body.type : null;
   const buf = Buffer.from(String(body.data || ""), "base64");
@@ -210,7 +213,13 @@ async function upload(body) {
   const stem = slugify(String(body.name || "").replace(/\.[^.]*$/, "")).slice(0, 50);
   const path = `static/media/${y}/${m}/${stem}-${crypto.randomBytes(4).toString("hex")}.${TYPES[type]}`;  // never the uploader's own name alone
   const blob = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: buf.toString("base64"), encoding: "base64" }) });
-  return [200, { sha: blob.sha, path, url: path.replace(/^static/, ""), size: buf.length, type, token: uploadToken(blob.sha, path, type) }];
+  let small = {};
+  const tb = Buffer.from(String(body.thumb || ""), "base64");
+  if (tb.length && tb.length <= 40000 && sniff(tb) === "image/jpeg" && type !== "application/pdf") {
+    const t = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: tb.toString("base64"), encoding: "base64" }) });
+    small = { thumb: t.sha, thumbToken: uploadToken(t.sha, "static" + thumbOf(path.replace(/^static/, "")), "image/jpeg") };
+  }
+  return [200, { sha: blob.sha, path, url: path.replace(/^static/, ""), size: buf.length, type, ...small, token: uploadToken(blob.sha, path, type) }];
 }
 
 // Proof that "upload" made this blob for this path and type: publish accepts a new file only with it, so a staff
@@ -244,12 +253,14 @@ async function readNews(path, read = readFile) {
 async function listNews() {
   const tree = await gh(`/git/trees/${env("GITHUB_BRANCH", "main")}?recursive=1`);
   const paths = (tree.tree || []).map((f) => f.path).filter((p) => NEWS_PATH.test(p));
-  const posts = [];
+  const posts = [], there = new Set((tree.tree || []).map((f) => f.path));
+  // the small picture, when there is one and the website shows the post (what a draft or a withheld photo needs is not deployed: build.py)
+  const small = (m) => { try { const t = m.image && !m.draft && !m.photos && String(m.date).slice(0, 10) <= localNow().slice(0, 10) && thumbOf(m.image); return t && there.has("static" + decodeURIComponent(t)) ? t : null; } catch { return null; } };
   for (let i = 0; i < paths.length; i += 8) {  // a few at a time
     await Promise.all(paths.slice(i, i + 8).map(async (path) => {
       const n = await readNews(path).catch(() => null);
       if (n) posts.push({ path, url: n.meta.url, title: n.meta.title, date: String(n.meta.date || "").slice(0, 16), author: n.meta.author || null,
-        editedBy: n.meta.editedBy || null, authorId: n.meta.authorId || null, editedById: n.meta.editedById || null, image: n.meta.image || null, imported: isImport(n.meta), draft: !!n.meta.draft, pinned: !!n.meta.pinned, base: n.base });
+        editedBy: n.meta.editedBy || null, authorId: n.meta.authorId || null, editedById: n.meta.editedById || null, thumb: small(n.meta), imported: isImport(n.meta), draft: !!n.meta.draft, pinned: !!n.meta.pinned, base: n.base });
     }));
   }
   return [200, { posts: posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)) }];
@@ -324,6 +335,7 @@ async function post(body, user, read, head, same) {
   const attachments = media.filter((f) => f.role === "attachment").map((f) =>
     `<p class="file"><a href="${esc(f.url)}">${esc(oneLine(f.label || "Stáhnout", 120) || "Stáhnout")}</a> (${(f.ext || f.url.split(".").pop()).toUpperCase().replace(/[^A-Z0-9]/g, "")})</p>`).join("\n");
   const added = media.filter((f) => f.sha && (f.role !== "inline" || html.includes(f.url)));
+  if (image && image.sha && image.thumb && validToken({ sha: image.thumb, path: "static" + thumbOf(image.url), type: "image/jpeg", token: image.thumbToken })) added.push({ path: "static" + thumbOf(image.url), sha: image.thumb });
 
   // saved without a change: the file stays letter for letter as it is, nothing is committed and nobody is notified
   const day = old && String(old.meta.date || ""), files0 = (l) => JSON.stringify(l.map((f) => [f.url, f.label]));

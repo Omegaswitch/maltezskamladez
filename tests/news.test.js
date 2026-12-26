@@ -185,6 +185,15 @@ const lastCommit = () => commits[commits.length - 1];
   assert.strictEqual((await call("POST", { action: "publish", title: "x", date: "2026-11-02T10:30", body: "<p>a</p>", files: [{ sha: "zz", path: "../../etc/passwd", role: "image" }] }, E)).status, 400);
   assert.strictEqual((await call("POST", { action: "publish", title: "x", date: "2026-11-02", body: "<p>a</p>" }, E)).status, 400);  // date without time
 
+  // ---- the main photo brings a small picture for the list; anything else than a small JPEG is left out
+  {
+    const small = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(20)]).toString("base64"), get = async (thumb) => (await call("POST", { action: "upload", name: "hlavni.png", type: "image/png", data: png, thumb }, E)).body, u = await get(small);
+    assert.match(u.thumb, /^[0-9a-f]{40}$/); assert.deepStrictEqual([(await get(png)).thumb, (await get(undefined)).thumb], [undefined, undefined]);
+    const save = async (f) => { await call("POST", { action: "publish", title: "S malým obrázkem", date: "2026-11-05T08:00", body: "<p>Text.</p>", files: [{ ...f, role: "image" }] }, E); return lastCommit().map((x) => x.path).filter((x) => x.startsWith("static/")); };
+    assert.deepStrictEqual(await save(u), [u.path, u.path.replace("static/media/", "static/media/nahled/") + ".jpg"]);
+    assert.deepStrictEqual(await save({ ...u, thumb: "b".repeat(40) }), [u.path], "a made-up small picture is not taken");
+  }
+
   // ---- a draft and a scheduled post
   const draft = await call("POST", { action: "publish", title: "Rozepsané", date: "2026-11-03T08:00", body: "<p>Ještě ne.</p>", draft: true }, E);
   assert.strictEqual(draft.body.draft, true);
@@ -208,7 +217,7 @@ const lastCommit = () => commits[commits.length - 1];
 
   // the list brings what the back office needs to start, so one question is enough
   assert.deepStrictEqual([listed.body.role, listed.body.defaultCategory, listed.body.categories.length > 0], ["editor", SITE.defaultCategory, true]);
-  assert.ok("image" in byTitle["Rozepsané"] && byTitle["Rozepsané"].imported === false);
+  assert.ok("thumb" in byTitle["Rozepsané"] && byTitle["Rozepsané"].imported === false);
 
   // ---- opened and saved without a change: the same file, nothing committed; one thing changed: the text nobody touched stays letter for letter
   {
