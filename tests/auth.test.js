@@ -15,7 +15,7 @@ count(Client);
 const site = (root, host, secret) => ({ root, host, use() { process.env.BETTER_AUTH_URL = `https://${host}`; process.env.BETTER_AUTH_SECRET = secret; },
   async load() { if (this.auth) return this; this.use(); this.handler = require(path.join(root, "api/auth.js")); const m = await import(path.join(root, "api/_auth.mjs")); this.auth = m.auth; this.pool = m.pool; this.ctx = await m.auth.$context; return this; } });
 const CMM = site(path.join(__dirname, ".."), "cmm.maltezskyrad.cz", "c".repeat(20) + "mm-secret-for-tests"), MAIN = process.env.MAIN_SITE && site(path.resolve(process.env.MAIN_SITE), "www.maltezskyrad.cz", "m".repeat(20) + "ain-secret-for-tests");
-const editor = (s) => `https://${s.host}/pridat-aktualitu/`;
+const editor = (s) => `https://${s.host}/sprava/`;
 const t = (n, fn, need = true) => test(n, async (c) => {
   if (!need) return c.skip("MAIN_SITE is not set");
   const db = new Client({ connectionString: process.env.DATABASE_URL });
@@ -102,7 +102,7 @@ t("forgotten password 1 hour and the code asked; invitation 3 days without a sec
   assert.strictEqual((await b.go(CMM, "reset-password", { token: inv.token, newPassword: NEW })).status, 200);
   assert.strictEqual(await b.signIn(CMM, i.email, NEW), false);
   await new Browser("10.67.1.1").signIn(CMM, p.email, NEW); await new Browser("10.67.1.2").signIn(CMM, p.email, NEW);
-  assert.ok(sent.at(-1).html.includes(`https://${CMM.host}/pridat-aktualitu/?forgot=1`) && !/reset-password/.test(sent.at(-1).html));
+  assert.ok(sent.at(-1).html.includes(`https://${CMM.host}/sprava/?forgot=1#/ucet`) && !/reset-password/.test(sent.at(-1).html));
   await gone(p, i);
 });
 
