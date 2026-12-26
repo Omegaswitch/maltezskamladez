@@ -47,7 +47,7 @@ test("only people and boxes of Mládež; everybody else is sent to Správa", asy
   me = { ...me, perms: ["access.main", "news.main"] }; assert.strictEqual((await call("users")).status, 403, "a manager of the main site alone has nothing to do here");
 });
 
-test("the editor says where to go, in five languages", () => {
-  const js = fs.readFileSync(path.join(__dirname, "../static/js/news-editor.js"), "utf8"), said = [...js.matchAll(/"user\.elsewhere": "([^"]+)"/g)].map((m) => m[1]);
-  assert.strictEqual(said.length, 5); assert.ok(said.every((x) => x.includes("www.maltezskyrad.cz"))); assert.match(said[0], /ve Správě: Nastavení, Přístupy/); assert.match(js, /e === "elsewhere" \? T\("user\.elsewhere"\)/);
+test("the back office says where to go, in five languages", () => {
+  const dir = path.join(__dirname, "../static/sprava/assets"), said = fs.readdirSync(dir).filter((f) => f.endsWith(".js")).flatMap((f) => [...fs.readFileSync(path.join(dir, f), "utf8").matchAll(/"access\.elsewhere":\s*["`]([^"`]+)/g)].map((m) => m[1]));
+  assert.strictEqual(said.length, 5); assert.ok(said.every((x) => x.includes("www.maltezskyrad.cz"))); assert.ok(said.some((x) => /ve Správě: Nastavení, Přístupy/.test(x)));
 });

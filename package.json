@@ -2,7 +2,7 @@
   "private": true,
   "description": "Serverless functions in api/ (the site itself is built by build.py)",
   "scripts": {
-    "test": "node tests/news.test.js && node --test --test-concurrency=1 tests/auth.test.js tests/team.test.js tests/saving.test.js"
+    "test": "node tests/news.test.js && node --test --test-concurrency=1 tests/auth.test.js tests/team.test.js tests/saving.test.js tests/sprava.test.js"
   },
   "dependencies": {
     "better-auth": "^1.7.22",

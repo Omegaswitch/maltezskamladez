@@ -1,0 +1,27 @@
+{
+ "about": "static/sprava is built in the main repository: npm run build:cmm (scripts/cmm.mjs)",
+ "from": "d8ce8b71a94678fb",
+ "files": {
+  "assets/B7SPw77X.js": "b0594f0248b5aa7e",
+  "assets/BCNxiDl_.js": "ebff44ffe1e7898f",
+  "assets/BC_VQgt4.css": "2080551f8e158490",
+  "assets/BWOO3044.js": "ba9bf5f9eafdd3b0",
+  "assets/BfYEGg2M.js": "2f5358078a8f4361",
+  "assets/BhrOikg4.js": "8a6bdb549938f4a0",
+  "assets/BkiBv1R8.js": "733b8c885bd27c13",
+  "assets/BrWQX4CJ.js": "e877d61cb2033ee1",
+  "assets/Bx2VTYy7.js": "12f8bb4d9428eb12",
+  "assets/CEuvkjzV.js": "a08f1742a74cf29b",
+  "assets/CfaJOPPc.js": "a8ebb8fe225ab7ae",
+  "assets/D1f_tI3r.js": "dc51ca9f31f344de",
+  "assets/D2cBGjM4.js": "1f1689443164a2a9",
+  "assets/DGx7b0rz.js": "35e18cc5023c8ca0",
+  "assets/DtWhdpeZ.js": "bb82aa71f61584bf",
+  "assets/IyLSoXmG.js": "3a54de2b63cb024e",
+  "assets/ZaZgxttc.js": "d266126b6031c871",
+  "assets/apRGIybp.js": "709247fc23ffd8d1",
+  "assets/oyDpHwkZ.css": "2715c3d6db4121dc",
+  "assets/xdqaYbLv.js": "e0eca68cdd81d419",
+  "index.html": "52675bc08bbcdf9c"
+ }
+}

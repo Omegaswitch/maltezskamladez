@@ -1,9 +1,12 @@
 # Publishing (news, notices, galleries)
 
 The site is static: everything the public sees is built by `build.py` from the files in `content/`. Staff do not touch
-those files. They publish at **`/pridat-aktualitu/`** (not linked from the site, not indexed, behind a password) and the
-page's API, `api/news.js`, writes the files into the repository `Omegaswitch/maltezskamladez` as ordinary commits. Vercel rebuilds
-the site in about a minute. The code comes from the Grand Priory site (maltezskyrad.cz), with stronger sign-in rules (see below).
+those files. They publish at **`/sprava/`** (Aktuality), and `api/news.js` writes the files into the repository `Omegaswitch/maltezskamladez` as ordinary
+commits. Vercel rebuilds the site in about a minute. The old address `/pridat-aktualitu/` leads there (`vercel.json`), also with the links of older e-mails.
+
+**The pages of `/sprava/` are built in the main repository** (`maltezskyrad`, the same app as Správa there, with Aktuality and Nastavení only) and committed here as
+`static/sprava/`. Never edit them here: change `admin/src/` there, run `npm run build:cmm -- <this folder>` there and commit both. `tests/sprava.test.js` fails when a
+file was changed or is missing here, and, with the main repository next to this one, when the files are not the newest.
 
 ## Who can do what
 
@@ -19,12 +22,12 @@ People sign in with their e-mail address and a password (Better Auth, `api/_auth
 | add and remove people, set a new password for someone | – | – | ✅ |
 The editor shows a person only what their role allows; the API checks the role again on every request.
 
-**Accounts are shared with the main site** (www.orderofmalta.cz, repository `maltezskyrad`): one database, the same login code (`api/_auth.mjs`, `_authlog.mjs`, `_sessions.mjs`, `_mail.js`, `map.js`, `_sites.js`) and the same editor script (`static/js/news-editor.js`). These files are copies: change them in both repositories.
+**Accounts are shared with the main site** (www.orderofmalta.cz, repository `maltezskyrad`): one database, the same login code (`api/_auth.mjs`, `_authlog.mjs`, `_sessions.mjs`, `_mail.js`, `map.js`, `_sites.js`). These files are copies: change them in both repositories.
 
 - **Sign-in:** e-mail and password. On a new device or browser a six-digit code arrives by e-mail; that browser is then trusted for 30 days. Admins and owners must sign in this way before they may publish.
 - **Passwords:** at least 10 characters with a lowercase and a capital letter, a digit and a symbol; checked live in the form and again on the server. Forgotten password: the link under the sign-in form.
-- **Safety:** a sign-in from a new address e-mails the person (with a map and a "that wasn't me" button); everyone sees their signed-in devices and can sign them out, and can change language and that alert under *Účet a uživatelé → Nastavení*.
-- **People:** invited and managed by the Hlavní správce in the main site's /sprava/ → Přístupy. "Aktuality: Maltézská mládež" (or "Oba weby") lets someone publish here; others are sent to their own editor. Invitations for Mládež carry its own letterhead.
+- **Safety:** a sign-in from a new address e-mails the person (with a map and a "that wasn't me" button); everyone sees their signed-in devices and can sign them out, and can change language and that alert under *Nastavení*.
+- **People:** people of Mládež are invited and managed here under Nastavení → Přístupy by whoever has that box, everybody else in the main site's /sprava/ → Přístupy. "Aktuality: Maltézská mládež" (or "Oba weby") lets someone publish here; others are sent to their own editor. Invitations for Mládež carry its own letterhead.
 
 **First set-up** is done: the Mládež project in Vercel is connected to the main site's database (Storage), with `RESEND_API_KEY`, `GITHUB_TOKEN` and `BETTER_AUTH_URL=https://cmm.orderofmalta.cz`.
 
@@ -32,9 +35,9 @@ The editor shows a person only what their role allows; the API checks the role a
 
 | Type | How | Where it appears |
 |---|---|---|
-| **News post** | tab *Nová aktualita*: title, date, categories, summary, text (Quill, limited to the site's own styles), main photo, attachments | `/aktuality/`, category and year archives, RSS, the home page |
-| **Draft** | tick *Koncept* | nowhere on the site; listed with the flag *koncept* in *Upravit nebo smazat*; publish it by editing and unticking |
-| **Scheduled post** | choose a future date | on the site from that day (see *Daily rebuild*); listed with *naplánováno na …* until then |
+| **News post** | *Nová aktualita*: title, date, categories, short summary, text and photos (TipTap, limited to the site's own styles), main photo, attachments; *Náhled* shows the page as it will be | `/aktuality/`, category and year archives, RSS, the home page |
+| **Draft** | *Uložit koncept* (or *Stáhnout z webu* for a published post) | nowhere on the site; in the list with the state *Koncept*; *Zveřejnit* puts it on the site |
+| **Scheduled post** | choose a future date | on the site from that day (see *Daily rebuild*); in the list with the state *Naplánovaná* until then |
 | **Pinned notice** (admin) | tick *Připnout na úvodní stránku* | a red notice band on the home page and the news listing, with a link to the post; unpin by editing |
 | **Photo gallery** | insert two or more photos in a row in the text (the photo button accepts several files) | the post shows a photo grid |
 

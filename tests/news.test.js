@@ -110,7 +110,7 @@ const lastCommit = () => commits[commits.length - 1];
   assert.deepStrictEqual([nocode.role, nocode.needs2fa], ["editor", true], "access.cmm alone also needs two-step sign-in");
   assert.strictEqual((await call("POST", { action: "load", path: "content/news/2026/11/02/x.html" }, "s=mladez2")).body.error, "2fa");
   const main = (await call("GET", null, "s=hlavni")).body;
-  assert.strictEqual(main.elsewhere, "https://www.maltezskyrad.cz/pridat-aktualitu/");
+  assert.strictEqual(main.elsewhere, "https://www.maltezskyrad.cz/sprava/");
   assert.strictEqual((await call("POST", { action: "upload" }, "s=hlavni")).status, 403);
   assert.strictEqual((await call("GET", null, "s=databaze")).body.elsewhere, "https://www.maltezskyrad.cz/sprava/");
   assert.strictEqual((await call("GET", null, "s=databaze", undefined, "/api/news?list=1")).status, 403);
@@ -133,8 +133,8 @@ const lastCommit = () => commits[commits.length - 1];
   const pdfUp = await call("POST", { action: "upload", name: "Program.pdf", type: "application/pdf", data: Buffer.from("%PDF-1.4 test").toString("base64") }, E);
   assert.strictEqual(pdfUp.status, 200);
   assert.match(pdfUp.body.token, /^[0-9a-f]{64}$/);
-  // a file as the editor sends it: its own line from static/js/news-editor.js, so a field publish needs and the editor drops fails here
-  const item = new Function("r", "role", "file", "return " + require("fs").readFileSync(__dirname + "/../static/js/news-editor.js", "utf8").match(/var item = (\{[^\n]*\});/)[1]);
+  // a file as the back office sends it (upload() in admin/src/news/files.ts of the main repository)
+  const item = (r, role, file) => ({ sha: r.body.sha, path: r.body.path, url: r.body.url, type: r.body.type, token: r.body.token, role, label: file.name.replace(/\.\w+$/, "") });
   const file = (u, role, extra = {}) => ({ ...item({ body: u }, role, { name: "soubor.pdf" }), ...extra });
 
   // ---- a new post by the editor
@@ -185,6 +185,15 @@ const lastCommit = () => commits[commits.length - 1];
   assert.strictEqual((await call("POST", { action: "publish", title: "x", date: "2026-11-02T10:30", body: "<p>a</p>", files: [{ sha: "zz", path: "../../etc/passwd", role: "image" }] }, E)).status, 400);
   assert.strictEqual((await call("POST", { action: "publish", title: "x", date: "2026-11-02", body: "<p>a</p>" }, E)).status, 400);  // date without time
 
+  // ---- the main photo brings a small picture for the list; anything else than a small JPEG is left out
+  {
+    const small = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(20)]).toString("base64"), get = async (thumb) => (await call("POST", { action: "upload", name: "hlavni.png", type: "image/png", data: png, thumb }, E)).body, u = await get(small);
+    assert.match(u.thumb, /^[0-9a-f]{40}$/); assert.deepStrictEqual([(await get(png)).thumb, (await get(undefined)).thumb], [undefined, undefined]);
+    const save = async (f) => { await call("POST", { action: "publish", title: "S malým obrázkem", date: "2026-11-05T08:00", body: "<p>Text.</p>", files: [{ ...f, role: "image" }] }, E); return lastCommit().map((x) => x.path).filter((x) => x.startsWith("static/")); };
+    assert.deepStrictEqual(await save(u), [u.path, u.path.replace("static/media/", "static/media/nahled/") + ".jpg"]);
+    assert.deepStrictEqual(await save({ ...u, thumb: "b".repeat(40) }), [u.path], "a made-up small picture is not taken");
+  }
+
   // ---- a draft and a scheduled post
   const draft = await call("POST", { action: "publish", title: "Rozepsané", date: "2026-11-03T08:00", body: "<p>Ještě ne.</p>", draft: true }, E);
   assert.strictEqual(draft.body.draft, true);
@@ -205,6 +214,26 @@ const lastCommit = () => commits[commits.length - 1];
   assert.strictEqual(byTitle["Rozepsané"].body, undefined);  // titles and dates only, not the text
   assert.ok(listed.body.posts.every((p) => NEWS_PATH_TEST.test(p.path)));
   assert.strictEqual((await call("GET", null, E)).body.posts, undefined);  // the plain GET stays the sign-in info
+
+  // the list brings what the back office needs to start, so one question is enough
+  assert.deepStrictEqual([listed.body.role, listed.body.defaultCategory, listed.body.categories.length > 0], ["editor", SITE.defaultCategory, true]);
+  assert.ok("thumb" in byTitle["Rozepsané"] && byTitle["Rozepsané"].imported === false);
+
+  // ---- opened and saved without a change: the same file, nothing committed; one thing changed: the text nobody touched stays letter for letter
+  {
+    const p = "content/news/2019/05/05/beze-zmeny.html", file = `---\n${JSON.stringify({ title: "Beze změny", url: "/2019/05/05/beze-zmeny/", date: "2019-05-05T10:00:30", categories: [CAT], image: null, excerpt: "Š".repeat(320), status: "existing", imported: true, wp_id: 5 }, null, 1)}\n---\n<p>Dvě\u00a0 mezery<br />\ntady</p>\n<p class="file"><a href="/media/2019/05/a&amp;b.pdf">Program &amp; mapa</a> (PDF)</p>\n`;
+    stored[p] = file.replace("a&amp;b", "a-b");
+    const d = (await call("POST", { action: "load", path: p }, A)).body, n = commits.length;
+    assert.deepStrictEqual(d.attachments, [{ url: "/media/2019/05/a-b.pdf", label: "Program & mapa", ext: "PDF" }]);  // as a person reads it, not as HTML
+    const back = { action: "publish", path: p, base: d.base, title: d.title, date: d.date, excerpt: d.excerpt, body: d.body, categories: d.categories, draft: d.draft, pinned: d.pinned, files: d.attachments.map((a) => ({ ...a, role: "attachment" })) };
+    const r = await call("POST", back, A); assert.deepStrictEqual([r.status, r.body.base, commits.length], [200, d.base, n]);
+    const t = await call("POST", { ...back, title: "Jiný titulek" }, A), doc = lastCommit()[0].content; assert.strictEqual(commits.length, n + 1);
+    assert.strictEqual(doc.split("---\n")[2], stored[p].split("---\n")[2]); assert.ok(doc.endsWith('<p>Dvě\u00a0 mezery<br />\ntady</p>\n<p class="file"><a href="/media/2019/05/a-b.pdf">Program &amp; mapa</a> (PDF)</p>\n'));
+    assert.strictEqual(meta(doc).date, "2019-05-05T10:00:30"); assert.strictEqual(t.body.base, (await call("POST", { action: "load", path: p }, A)).body.base);  // the answer has what the next saving is compared with
+    // an old post that is nothing but a file can be saved too
+    const q = "content/news/2022/03/12/jen-soubor.html"; stored[q] = `---\n${JSON.stringify({ title: "Rozpis", url: "/2022/03/12/jen-soubor/", date: "2022-03-12T10:00", categories: [CAT], image: null, excerpt: "" }, null, 1)}\n---\n<p class="file"><a href="/media/2022/03/rozpis.pdf">Rozpis</a> (PDF)</p>\n`;
+    const s = (await call("POST", { action: "load", path: q }, A)).body; assert.strictEqual((await call("POST", { action: "publish", path: q, base: s.base, title: "Rozpis bohoslužeb", date: s.date, body: s.body, categories: s.categories, files: s.attachments.map((a) => ({ ...a, role: "attachment" })) }, A)).status, 200);
+  }
 
   // ---- editing: an editor only their own, an admin anything; the admin can pin
   const path = "content/news/2026/11/02/koncert-v-listopadu-2.html";

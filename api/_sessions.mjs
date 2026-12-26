@@ -53,8 +53,8 @@ export function sessionsPlugin({ pool, alert }) {
       await pool.query(`insert into login_ip (user_id, ip, place) values ($1, $2, $3) on conflict (user_id, ip) do update set last_seen = now(), place = excluded.place`, [s.user.id, ip, where]);
       if (!known.rowCount || known.rows.some((r) => r.ip === ip)) return;  // first sign-in ever, or a known address
       if ((await pool.query("select new_ip_alerts from user_prefs where user_id = $1", [s.user.id])).rows[0]?.new_ip_alerts === false) return;  // turned off in Můj účet
-      // back to the portal the person signed in to
-      const link = new URL(/\/sprava\//.test(h?.get("referer") || "") ? "/sprava/?forgot=1#/ucet" : "/pridat-aktualitu/?forgot=1", ctx.context.baseURL).href;
+      // back to the back office the person signed in to
+      const link = new URL("/sprava/?forgot=1#/ucet", ctx.context.baseURL).href;
       // the approximate spot from Vercel's geo headers, rounded to ~1 km, as a signed map picture (api/map.js)
       const coord = (v) => (v ? (+v).toFixed(2) : NaN);  // no header = no map (not 0.00, 0.00)
       const lat = coord(h?.get("x-vercel-ip-latitude")), lon = coord(h?.get("x-vercel-ip-longitude"));

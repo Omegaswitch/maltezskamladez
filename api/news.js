@@ -1,4 +1,4 @@
-// Publishing from /pridat-aktualitu/ without GitHub: staff sign in (Better Auth, api/_auth.mjs), upload files one by
+// Publishing from /sprava/ (static/sprava, built in the main repository) without GitHub: staff sign in (Better Auth, api/_auth.mjs), upload files one by
 // one (each request stays under Vercel's 4.5 MB body limit) and publish. An article is committed to the main branch
 // as content/news/YYYY/MM/DD/slug.html, its files to static/media/YYYY/MM/; Vercel then rebuilds the site.
 //
@@ -41,7 +41,7 @@ const configured = () => !!(env("DATABASE_URL") && env("BETTER_AUTH_SECRET"));
 
 // The signed-in person, or null: { id, name, role: "editor" | "admin", owner, twoFactor, needs2fa, perms }
 // What they may do is their boxes (api/_perms.js, shared with the main site): news.cmm writes here, news.all changes anyone's
-// posts ("admin"); without news.cmm they are sent to the main site's editor (news.main) or to /sprava/. Anyone who can change
+// posts ("admin"); without news.cmm they are sent to the main site's back office. Anyone who can change
 // other people's posts or manage users (news.all, access.*) works here only with two-step sign-in on.
 async function session(req) {
   const m = await loadAuth(), auth = m.auth || m;
@@ -51,8 +51,8 @@ async function session(req) {
   // tests without a database: the old role on this site
   const perms = m.pool ? await P.permsOf(m.pool, s.user) : s.user.perms ? P.normalize(s.user.perms) : P.fromLegacy(s.user.role, HERE);
   const may = P.has(perms, "news." + HERE), admin = P.has(perms, "news.all"), strong = admin || P.has(perms, "access.main") || P.has(perms, "access.cmm");
-  const elsewhere = may ? null : P.has(perms, "news.main") ? SITES.SITES.main.editor : SITES.SITES.main.editor.replace("/pridat-aktualitu/", "/sprava/");
-  return { id: s.user.id, name: s.user.name, role: admin ? "admin" : "editor", storedRole: s.user.role || "editor", owner, twoFactor, needs2fa: strong && !twoFactor, elsewhere, perms };
+  const elsewhere = may ? null : SITES.SITES.main.editor;
+  return { id: s.user.id, name: s.user.name, email: s.user.email, lang: s.user.lang || "cs", role: admin ? "admin" : "editor", storedRole: s.user.role || "editor", owner, twoFactor, needs2fa: strong && !twoFactor, elsewhere, perms };
 }
 
 // An editor may change what they wrote (or what nobody signed: imported posts); an admin may change anything.
@@ -73,6 +73,8 @@ const ALLOWED = new Set(["p", "br", "h2", "h3", "strong", "em", "u", "s", "a", "
 const RENAME = { b: "strong", i: "em", h1: "h2", h4: "h3", strike: "s", del: "s" };
 const VOID = new Set(["br", "img"]);
 
+// attribute values and labels arrive escaped; decoded before the checks and esc(), or every save doubles them
+const unesc = (s) => s.replace(/&(amp|quot|lt|gt|#39);/g, (_, e) => ({ amp: "&", quot: '"', lt: "<", gt: ">", "#39": "'" })[e]);
 function safeHref(v) {
   v = v.trim();
   return /^(https?:\/\/|mailto:|\/(?!\/))/i.test(v) ? v : null;
@@ -114,7 +116,7 @@ function sanitise(html) {
       while (open.length > i) out += `</${open.pop()}>`;
       continue;
     }
-    const attr = (k) => { const a = m[3].match(new RegExp(`\\s${k}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i")); return a ? (a[2] ?? a[3] ?? a[4]) : null; };
+    const attr = (k) => { const a = m[3].match(new RegExp(`\\s${k}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i")); return a ? unesc(a[2] ?? a[3] ?? a[4]) : null; };
     let tag = name;
     if (name === "a") {
       const href = safeHref(attr("href") || "");
@@ -198,6 +200,9 @@ async function notify(subject, html) {
 
 // ---------------------------------------------------------------- files
 
+// the small picture of a main photo, for the list of posts (tools/make_thumbs.py made those of the older ones)
+const thumbOf = (url) => url.replace(/^\/media\//, "/media/nahled/") + ".jpg";
+
 async function upload(body) {
   const type = TYPES[body.type] ? body.type : null;
   const buf = Buffer.from(String(body.data || ""), "base64");
@@ -208,7 +213,13 @@ async function upload(body) {
   const stem = slugify(String(body.name || "").replace(/\.[^.]*$/, "")).slice(0, 50);
   const path = `static/media/${y}/${m}/${stem}-${crypto.randomBytes(4).toString("hex")}.${TYPES[type]}`;  // never the uploader's own name alone
   const blob = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: buf.toString("base64"), encoding: "base64" }) });
-  return [200, { sha: blob.sha, path, url: path.replace(/^static/, ""), size: buf.length, type, token: uploadToken(blob.sha, path, type) }];
+  let small = {};
+  const tb = Buffer.from(String(body.thumb || ""), "base64");
+  if (tb.length && tb.length <= 40000 && sniff(tb) === "image/jpeg" && type !== "application/pdf") {
+    const t = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: tb.toString("base64"), encoding: "base64" }) });
+    small = { thumb: t.sha, thumbToken: uploadToken(t.sha, "static" + thumbOf(path.replace(/^static/, "")), "image/jpeg") };
+  }
+  return [200, { sha: blob.sha, path, url: path.replace(/^static/, ""), size: buf.length, type, ...small, token: uploadToken(blob.sha, path, type) }];
 }
 
 // Proof that "upload" made this blob for this path and type: publish accepts a new file only with it, so a staff
@@ -234,7 +245,7 @@ async function readNews(path, read = readFile) {
   if (!parts) throw new Error("no front matter in " + path);
   const [, meta, body] = parts;
   const attachments = [];
-  const content = (body || "").replace(FILE_P, (_, url, label, ext) => { attachments.push({ url, label, ext }); return ""; }).trim();
+  const content = (body || "").replace(FILE_P, (_, url, label, ext) => { attachments.push({ url: unesc(url), label: unesc(label), ext }); return ""; }).trim();
   return { meta: JSON.parse(meta), body: content, attachments, base: hash(text) };
 }
 
@@ -242,12 +253,14 @@ async function readNews(path, read = readFile) {
 async function listNews() {
   const tree = await gh(`/git/trees/${env("GITHUB_BRANCH", "main")}?recursive=1`);
   const paths = (tree.tree || []).map((f) => f.path).filter((p) => NEWS_PATH.test(p));
-  const posts = [];
+  const posts = [], there = new Set((tree.tree || []).map((f) => f.path));
+  // the small picture, when there is one and the website shows the post (what a draft or a withheld photo needs is not deployed: build.py)
+  const small = (m) => { try { const t = m.image && !m.draft && !m.photos && String(m.date).slice(0, 10) <= localNow().slice(0, 10) && thumbOf(m.image); return t && there.has("static" + decodeURIComponent(t)) ? t : null; } catch { return null; } };
   for (let i = 0; i < paths.length; i += 8) {  // a few at a time
     await Promise.all(paths.slice(i, i + 8).map(async (path) => {
       const n = await readNews(path).catch(() => null);
       if (n) posts.push({ path, url: n.meta.url, title: n.meta.title, date: String(n.meta.date || "").slice(0, 16), author: n.meta.author || null,
-        editedBy: n.meta.editedBy || null, authorId: n.meta.authorId || null, draft: !!n.meta.draft, pinned: !!n.meta.pinned, base: n.base });
+        editedBy: n.meta.editedBy || null, authorId: n.meta.authorId || null, editedById: n.meta.editedById || null, thumb: small(n.meta), imported: isImport(n.meta), draft: !!n.meta.draft, pinned: !!n.meta.pinned, base: n.base });
     }));
   }
   return [200, { posts: posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)) }];
@@ -288,7 +301,7 @@ async function publish(body, user) {
   const { meta, url, path, editing, title, date } = r;
   if (!meta.draft) await notify(`${editing ? "Upravená" : "Nová"} aktualita: ${title}`,
     `<p>${esc(user.name)} ${editing ? "upravil(a)" : "zveřejnil(a)"} aktualitu <b>${esc(title)}</b>.</p><p><a href="${SITE.baseUrl}${url}">${SITE.baseUrl}${url}</a> (na webu asi za minutu${date > localNow() ? ", po uvedeném datu" : ""})</p>`);
-  return [200, { url, path, draft: !!meta.draft, scheduled: date.slice(0, 10) > localNow().slice(0, 10) }];
+  return [200, { url, path, draft: !!meta.draft, scheduled: date.slice(0, 10) > localNow().slice(0, 10), base: hash(r.files[0].content) }];
 }
 async function post(body, user, read, head, same) {
   const editing = body.path != null;
@@ -297,13 +310,13 @@ async function post(body, user, read, head, same) {
   if (editing && !old) return [404, { error: "gone" }];
   if (editing && !mayChange(user, old.meta)) return [403, { error: "forbidden" }];
   if (editing && !same(old.base)) return [409, { error: "stale" }];
-  const keep = editing && !editable(old.body);
+  const keep = editing && (!editable(old.body) || body.body === old.body);  // a text nobody touched is not cleaned again
   const title = oneLine(body.title, 200);
   const html = keep ? old.body : sanitise(String(body.body || "").slice(0, MAX_TEXT));
   const date = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(body.date || "") ? body.date : null;
   const cats = (Array.isArray(body.categories) ? body.categories : []).filter((c) => c in SITE.newsCategories);
   const files = (Array.isArray(body.files) ? body.files : []).slice(0, 30);
-  if (!title || !plain(html) || !date) return [400, { error: "missing" }];
+  if (!title || !date || (!plain(html) && !/<img /.test(html) && !keep)) return [400, { error: "missing" }];  // an old post may be nothing but a file to download
   // new uploads come with the blob made by "upload"; files already on the site only by their address
   const bad = (f) => !["image", "attachment", "inline"].includes(f.role) || (f.sha
     ? !/^[0-9a-f]{40}$/.test(f.sha) || !/^static\/media\/\d{4}\/\d{2}\/[a-z0-9-]+\.(pdf|jpg|png|webp)$/.test(f.path || "")
@@ -322,6 +335,15 @@ async function post(body, user, read, head, same) {
   const attachments = media.filter((f) => f.role === "attachment").map((f) =>
     `<p class="file"><a href="${esc(f.url)}">${esc(oneLine(f.label || "Stáhnout", 120) || "Stáhnout")}</a> (${(f.ext || f.url.split(".").pop()).toUpperCase().replace(/[^A-Z0-9]/g, "")})</p>`).join("\n");
   const added = media.filter((f) => f.sha && (f.role !== "inline" || html.includes(f.url)));
+  if (image && image.sha && image.thumb && validToken({ sha: image.thumb, path: "static" + thumbOf(image.url), type: "image/jpeg", token: image.thumbToken })) added.push({ path: "static" + thumbOf(image.url), sha: image.thumb });
+
+  // saved without a change: the file stays letter for letter as it is, nothing is committed and nobody is notified
+  const day = old && String(old.meta.date || ""), files0 = (l) => JSON.stringify(l.map((f) => [f.url, f.label]));
+  if (editing && keep && title === oneLine(old.meta.title, 200) && day.slice(0, 16) === date && !!body.draft === !!old.meta.draft && (image ? image.url : null) === (old.meta.image || null)
+    && oneLine(body.excerpt, 300) === oneLine(old.meta.excerpt, 300) && JSON.stringify(cats) === JSON.stringify(old.meta.categories || []) && !added.length
+    && files0(media.filter((f) => f.role === "attachment").map((f) => ({ url: f.url, label: oneLine(f.label, 120) }))) === files0(old.attachments)
+    && !(FEATURES.pin && user.role === "admin" && body.pinned != null && !!body.pinned !== !!old.meta.pinned))
+    return [200, { url: old.meta.url, path: body.path, draft: !!old.meta.draft, scheduled: date.slice(0, 10) > localNow().slice(0, 10), base: old.base }];
 
   let path, url;
   if (editing) {
@@ -334,7 +356,7 @@ async function post(body, user, read, head, same) {
     path = `content/news/${Y}/${M}/${D}/${slug}.html`; url = `/${Y}/${M}/${D}/${slug}/`;
   }
   const excerpt = oneLine(body.excerpt, 300) || excerptOf(plain(html));
-  const meta = { ...(old ? old.meta : {}), title, url, date, categories: cats.length ? cats : [DEFAULT_CATEGORY],
+  const meta = { ...(old ? old.meta : {}), title, url, date: day && day.slice(0, 16) === date ? day : date, categories: cats.length ? cats : [DEFAULT_CATEGORY],
     image: image ? image.url : null, excerpt, imported: false };
   if (!(old && isImport(old.meta))) meta.author = (old && old.meta.author) || user.name;  // an import stays unsigned: no author, no owner
   // a new post, or an older one (not an import) without an account id, is claimed by whoever saves it (an admin does not take over a named author's post)
@@ -439,9 +461,9 @@ const sameOrigin = (req) => {
 
 module.exports = async (req, res) => {
   const send = (status, data) => { res.statusCode = status; res.setHeader("Content-Type", "application/json; charset=utf-8"); res.setHeader("Cache-Control", "no-store"); res.end(JSON.stringify(data)); };
-  // auth/mail/list/manageUsersAt: what the editor (the same static/js/news-editor.js as the main site) needs to know here
-  const info = (user) => ({ auth: "better-auth", mail: !!env("RESEND_API_KEY"), list: "/api/news?list=1", manageUsersAt: SITES.SITES.main.editor.replace("/pridat-aktualitu/", "/sprava/#/pristupy"),
-    elsewhere: (user && user.elsewhere) || null, site: HERE, perms: (user && user.perms) || [], user: user ? user.name : null, id: user ? user.id : null, role: user ? user.role : null, owner: !!(user && user.owner), twoFactor: !!(user && user.twoFactor), needs2fa: !!(user && user.needs2fa),
+  // what the back office needs to know here (its App.tsx whoAmI, news/store.ts); auth, list and manageUsersAt: for pages of the old editor still open
+  const info = (user) => ({ auth: "better-auth", mail: !!env("RESEND_API_KEY"), list: "/api/news?list=1", manageUsersAt: SITES.SITES.main.editor + "#/pristupy",
+    elsewhere: (user && user.elsewhere) || null, site: HERE, perms: (user && user.perms) || [], user: user ? user.name : null, id: user ? user.id : null, email: user ? user.email : null, lang: user ? user.lang : null, storedRole: user ? user.storedRole : null, role: user ? user.role : null, owner: !!(user && user.owner), twoFactor: !!(user && user.twoFactor), needs2fa: !!(user && user.needs2fa),
     categories: CATEGORIES.map((c) => [c, SITE.newsCategories[c]]), allCategories: SITE.newsCategories, defaultCategory: DEFAULT_CATEGORY,
     features: { events: !!FEATURES.events, pin: !!FEATURES.pin && !!user && user.role === "admin" && !user.needs2fa } });
   if (req.method !== "GET" && req.method !== "POST") { res.setHeader("Allow", "GET, POST"); return send(405, { error: "method" }); }
@@ -456,7 +478,7 @@ module.exports = async (req, res) => {
     if (!user) return send(401, { error: "session" });
     if (user.elsewhere) return send(403, { error: "forbidden" });  // set to publish only on the main site
     if (user.needs2fa) return send(403, { error: "2fa" });  // news.all and user managers work only with two-step sign-in on
-    if (wantsList) return send(...(await listNews()));  // drafts and scheduled posts are listed only here, behind the session
+    if (wantsList) { const [status, data] = await listNews(); return send(status, { ...info(user), ...data }); }  // drafts and scheduled posts are listed only here, behind the session
     const body = await readJson(req);
     if (!body) return send(413, { error: "size" });
     if (body.action === "upload") return send(...(await upload(body)));
@@ -475,7 +497,8 @@ module.exports = async (req, res) => {
   }
 };
 
-module.exports.sanitise = sanitise;
+module.exports.sanitise = sanitise; module.exports._load = load; module.exports._publish = publish;  // the last two: tests/e2e/unchanged.js of the main repository
+
 module.exports.slugify = slugify;
 module.exports.useAuth = (loader) => { loadAuth = loader; };
 module.exports.FEATURES = FEATURES;  // tests/saving.test.js checks the events too, which this site has switched off

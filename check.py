@@ -80,6 +80,8 @@ def main():
         errors.append(f"/{f.relative_to(DIST)}: a static list of posts could expose drafts")
     for f in sorted(DIST.rglob("*.html")):
         rel = "/" + str(f.relative_to(DIST))
+        if rel.startswith("/sprava/"):
+            continue  # the back office, built in the main repository (tests/sprava.test.js)
         page = Page()
         text = f.read_text(encoding="utf-8")
         page.feed(text)
