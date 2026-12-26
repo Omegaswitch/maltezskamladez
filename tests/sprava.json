@@ -1,6 +1,6 @@
 {
  "about": "static/sprava is built in the main repository: npm run build:cmm (scripts/cmm.mjs)",
- "from": "b2ea40361ae3714a",
+ "from": "d8ce8b71a94678fb",
  "files": {
   "assets/B7SPw77X.js": "b0594f0248b5aa7e",
   "assets/BCNxiDl_.js": "ebff44ffe1e7898f",
