@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "api/news.js": {
-    "mtime": 1798281245.6552777,
-    "seen": 1798282512.1951807,
-    "ast_hash": "6bc7037a71f4b19e5ddfe011bfc52adc",
+    "mtime": 1798286129.8733497,
+    "seen": 1798287364.5752745,
+    "ast_hash": "49d2afa46ba581d728038f5b2351d65b",
     "semantic_hash": ""
   },
   "api/rebuild.js": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "build.py": {
-    "mtime": 1798281245.6552777,
-    "seen": 1798282512.195189,
-    "ast_hash": "3c84a55ba80963c034da947f46a5c99c",
+    "mtime": 1798286129.8751676,
+    "seen": 1798287364.575281,
+    "ast_hash": "a3d77e8fcc000d764dba32cd77509151",
     "semantic_hash": ""
   },
   "check.py": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "tests/news.test.js": {
-    "mtime": 1798281737.5571108,
-    "seen": 1798282512.1952598,
-    "ast_hash": "99577cfcdd4ac334cb85cfe57f1118a7",
+    "mtime": 1798286344.229712,
+    "seen": 1798287364.5753512,
+    "ast_hash": "125d5dcd52684a06638441a8e3aeb8f5",
     "semantic_hash": ""
   },
   "tools/cmm-directions.json": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "api/_authlog.mjs": {
-    "mtime": 1798280045.2995977,
-    "seen": 1798282512.1951613,
-    "ast_hash": "a7e5024529fbb6b78148037562467380",
+    "mtime": 1798286362.7385979,
+    "seen": 1798287364.575253,
+    "ast_hash": "1e4117fcb89c40d139a4e3d694ed0b39",
     "semantic_hash": ""
   },
   "api/_mail.js": {
@@ -2370,129 +2370,57 @@
     "semantic_hash": ""
   },
   "static/sprava/assets/BCNxiDl_.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.195226,
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753143,
     "ast_hash": "b4d9dc5d13b31cf40f857ad11d4824ce",
     "semantic_hash": ""
   },
   "static/sprava/assets/BC_VQgt4.css": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952279,
+    "mtime": 1798287194.5146441,
+    "seen": 1798287364.5753167,
     "ast_hash": "2b97d82d7a8e4bc6b9f38396e79734df",
     "semantic_hash": ""
   },
-  "static/sprava/assets/BDZgcTCd.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952295,
-    "ast_hash": "6c37ab8a32e24c59e19b783138fb7b3f",
-    "semantic_hash": ""
-  },
   "static/sprava/assets/BfYEGg2M.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.195232,
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753214,
     "ast_hash": "88cdcc83137763f946aad54360e088bd",
     "semantic_hash": ""
   },
   "static/sprava/assets/BkiBv1R8.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952343,
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753248,
     "ast_hash": "3534da6b6759f351cfa9f9a5a8664b17",
     "semantic_hash": ""
   },
-  "static/sprava/assets/BlsU81zz.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952357,
-    "ast_hash": "d40ce1e24de39d510b41191db2a2fe38",
-    "semantic_hash": ""
-  },
   "static/sprava/assets/BrWQX4CJ.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952372,
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753267,
     "ast_hash": "b767ba4a66962812b2bc1e0e0344242c",
     "semantic_hash": ""
   },
-  "static/sprava/assets/BybPpNYa.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.195238,
-    "ast_hash": "15a1900e48cc2d43c1206e6788ee957a",
-    "semantic_hash": ""
-  },
-  "static/sprava/assets/CCXeCCyC.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952398,
-    "ast_hash": "00c373d7a6b65f5327483d2586d822a3",
-    "semantic_hash": ""
-  },
-  "static/sprava/assets/CRJD7iaL.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952412,
-    "ast_hash": "34253dc6824f82452d6466609a6be6a2",
-    "semantic_hash": ""
-  },
-  "static/sprava/assets/CXKZ1j5V.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952424,
-    "ast_hash": "83b3b76035dc9c8bac9b3a07dc82ea5e",
-    "semantic_hash": ""
-  },
-  "static/sprava/assets/CaOHRo6I.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952438,
-    "ast_hash": "69d0b67d45dd2e1dca8888226db62e7b",
-    "semantic_hash": ""
-  },
-  "static/sprava/assets/CnJDno-2.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.195245,
-    "ast_hash": "4c485511d55ebeac4c9de72f48f7558b",
-    "semantic_hash": ""
-  },
-  "static/sprava/assets/D4-Ewjcu.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.195246,
-    "ast_hash": "35cc0e33b6d5e991412f6e301519299c",
-    "semantic_hash": ""
-  },
   "static/sprava/assets/DGx7b0rz.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.195248,
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.575336,
     "ast_hash": "ea5ed269d252bf4b32f7ac8af79eb5a9",
     "semantic_hash": ""
   },
-  "static/sprava/assets/J0lJS--1.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952493,
-    "ast_hash": "67ed4699506be5889bce2eb64d272ea7",
-    "semantic_hash": ""
-  },
   "static/sprava/assets/ZaZgxttc.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952507,
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753405,
     "ast_hash": "ef9ef8a8bd8c35e209616578688106a1",
     "semantic_hash": ""
   },
-  "static/sprava/assets/cc7QFNWM.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952517,
-    "ast_hash": "9c3cac37d15917d2cccc3ff44aa53bee",
-    "semantic_hash": ""
-  },
-  "static/sprava/assets/kKUpYcq0.js": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.1952538,
-    "ast_hash": "d92c1035baabf3360729840d20421db4",
-    "semantic_hash": ""
-  },
   "static/sprava/assets/oyDpHwkZ.css": {
-    "mtime": 1798282437.303581,
-    "seen": 1798282512.1952553,
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753446,
     "ast_hash": "d7cfd6f4c85cd1bfdb06cd4e373d7c31",
     "semantic_hash": ""
   },
   "tests/auth.test.js": {
-    "mtime": 1798281667.9645581,
-    "seen": 1798282512.1952565,
-    "ast_hash": "859f5fedf8fdb25207fbfc2079239fb1",
+    "mtime": 1798286371.3643064,
+    "seen": 1798287364.5753477,
+    "ast_hash": "11601984949e3bbbaab80990ce9c5d6e",
     "semantic_hash": ""
   },
   "tests/mailfont.test.js": {
@@ -2508,9 +2436,9 @@
     "semantic_hash": ""
   },
   "tests/sprava.json": {
-    "mtime": 1798282437.3183613,
-    "seen": 1798282512.1952631,
-    "ast_hash": "c8fdc0b9f26aeebd08a501decb6ebd79",
+    "mtime": 1798287194.8426442,
+    "seen": 1798287364.5753546,
+    "ast_hash": "2890f2eb6a187749231bb4d4a34b3976",
     "semantic_hash": ""
   },
   "tests/sprava.test.js": {
@@ -2526,9 +2454,273 @@
     "semantic_hash": ""
   },
   "static/sprava/index.html": {
-    "mtime": 1798282437.3063614,
-    "seen": 1798282512.195373,
-    "ast_hash": "6c847e619f1aea4c2527bfc4d3136eca",
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5754488,
+    "ast_hash": "104928de567fb380aee3fc164b893074",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/B7SPw77X.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753112,
+    "ast_hash": "5e0bd4836b784303e583b6755d8c7597",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/BWOO3044.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753183,
+    "ast_hash": "bd9e360cddeee5c035b5b5a8f6420b63",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/BhrOikg4.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.575323,
+    "ast_hash": "c87ac8fa1c554c1824cd3dd42b71d70d",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/Bx2VTYy7.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.575328,
+    "ast_hash": "9b2b9d68eb05bd9b9db2ffadb104ca65",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/CEuvkjzV.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.575329,
+    "ast_hash": "9364ac1b7533fd06f11a905488c40833",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/CfaJOPPc.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753305,
+    "ast_hash": "2ad77e8781b50b3b2ce295b3bcf9b455",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/D1f_tI3r.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753326,
+    "ast_hash": "d9021d12fcc32ff0ad520f69d7895801",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/D2cBGjM4.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753336,
+    "ast_hash": "a2867ade1546c88c0f778b95e63bcee7",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/DtWhdpeZ.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753374,
+    "ast_hash": "93cf94006bd89824aff38af97f15f7e6",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/IyLSoXmG.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753386,
+    "ast_hash": "5526705f470b41e6405e1099b213701c",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/apRGIybp.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.575342,
+    "ast_hash": "a0908cb1bb6db4e909c5f47bd5797bd2",
+    "semantic_hash": ""
+  },
+  "static/sprava/assets/xdqaYbLv.js": {
+    "mtime": 1798287194.5212932,
+    "seen": 1798287364.5753458,
+    "ast_hash": "1df23d6418c35cd78c50a191799b10ad",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2018/10/malta_camp_2.jpeg.jpg": {
+    "mtime": 1798286146.300368,
+    "seen": 1798287364.5758398,
+    "ast_hash": "4cfd2a56fc9c16bd74cef7a08522f994",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2018/10/skoleni_3.jpg.jpg": {
+    "mtime": 1798286146.312023,
+    "seen": 1798287364.5758412,
+    "ast_hash": "9a6e4b07dece8dcfe8e2335d03d71b6b",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2018/11/koncert_cmm.png.jpg": {
+    "mtime": 1798286146.332554,
+    "seen": 1798287364.5758424,
+    "ast_hash": "66a38fc2c039d73e51eebfb374bbab52",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2018/12/11.jpg.jpg": {
+    "mtime": 1798286146.3913932,
+    "seen": 1798287364.5758433,
+    "ast_hash": "b614d4fd82a61afa2399261ed8c940bf",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2018/12/koncert_cmm_2.png.jpg": {
+    "mtime": 1798286146.345015,
+    "seen": 1798287364.5758443,
+    "ast_hash": "4f2777c5e1b448b00eef3bf5518162e7",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2018/12/koncert_cmm_3.png.jpg": {
+    "mtime": 1798286146.3573084,
+    "seen": 1798287364.5758455,
+    "ast_hash": "b9fa6a73a433490a5bf802dde0800df4",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2018/12/koncert_cmm_4.png.jpg": {
+    "mtime": 1798286146.3695161,
+    "seen": 1798287364.5758464,
+    "ast_hash": "3ea7521ceb2771a850cd98dbe61bd312",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2019/04/ples_2019.jpg.jpg": {
+    "mtime": 1798286146.4285102,
+    "seen": 1798287364.5758474,
+    "ast_hash": "d3755d87d45e3e63a45f0b5a94798163",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2019/04/skoleni_1-2019-1.jpg.jpg": {
+    "mtime": 1798286146.4102015,
+    "seen": 1798287364.575848,
+    "ast_hash": "550db78d4969ead61c5d15c8c8d2c10f",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2019/08/2019_08_20_MC_1.jpg.jpg": {
+    "mtime": 1798286146.4605846,
+    "seen": 1798287364.5758493,
+    "ast_hash": "8860c26498b156259649e67cd92580b1",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2019/09/2019_10_12_Koncert.jpg.jpg": {
+    "mtime": 1798286146.478582,
+    "seen": 1798287364.57585,
+    "ast_hash": "2cfddd74509c915866be7dc2f07a720d",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2019/11/cmm-adventni_koncert-1-1.png.jpg": {
+    "mtime": 1798286146.4972548,
+    "seen": 1798287364.575851,
+    "ast_hash": "36119d3ea0ac38bb52022a8cafaf5ab4",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2019/12/cmm-adventni_koncert-2-1.png.jpg": {
+    "mtime": 1798286146.5065818,
+    "seen": 1798287364.5758517,
+    "ast_hash": "5a1c12d679adc4c0444e47780d6ffeff",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2019/12/cmm-adventni_koncert-3-1.png.jpg": {
+    "mtime": 1798286146.527862,
+    "seen": 1798287364.5758526,
+    "ast_hash": "60038fdf061a582cc2f7a26def452d22",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2019/12/cmm-adventni_koncert-4-1.png.jpg": {
+    "mtime": 1798286146.5414212,
+    "seen": 1798287364.5758533,
+    "ast_hash": "154139f295b01759bd6615f48d2996e8",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2020/03/Foto_web.jpg.jpg": {
+    "mtime": 1798286146.566162,
+    "seen": 1798287364.5758543,
+    "ast_hash": "a6b6d6384e24696013deab310a7676f7",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2022/09/web-6-1-1024x683.jpg.jpg": {
+    "mtime": 1798286146.5893636,
+    "seen": 1798287364.5758553,
+    "ast_hash": "1e4b0ba3c68bbb48ba1fe31f60be671b",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2022/10/Lebanon_2022-1.jpg.jpg": {
+    "mtime": 1798286146.619347,
+    "seen": 1798287364.5758564,
+    "ast_hash": "8f88ca9ef0d6801efbeb74914a3a43e8",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2023/04/1.foto-k-clanku.jpg.jpg": {
+    "mtime": 1798286146.6880913,
+    "seen": 1798287364.5758574,
+    "ast_hash": "1a79ad8066813d98b633f6d11e0e0721",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2023/04/IMG_7945-1024x683.jpg.jpg": {
+    "mtime": 1798286146.6501439,
+    "seen": 1798287364.5758584,
+    "ast_hash": "60def6b520a44758fceafa92df4feeff",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2023/06/Lurdy_CMM_2023_01-1024x768.jpeg.jpg": {
+    "mtime": 1798286146.7098858,
+    "seen": 1798287364.5758593,
+    "ast_hash": "e4799d64468667325233e8bd586e8ee2",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2023/06/Voda_2023_01-1024x768.jpg.jpg": {
+    "mtime": 1798286146.7280834,
+    "seen": 1798287364.5758603,
+    "ast_hash": "5f659fffb3627e5a3fb1df00bfc11fc6",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2023/08/MaltaCamp_2023_01-1024x582.jpg.jpg": {
+    "mtime": 1798286146.7608624,
+    "seen": 1798287364.575861,
+    "ast_hash": "d39b76c517484895d16b6e03cade9050",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2023/08/Tabor_2023_uvodni-1024x683.jpg.jpg": {
+    "mtime": 1798286146.7425818,
+    "seen": 1798287364.5758617,
+    "ast_hash": "d3c821a8895fe62c9dfba7381852831b",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2023/09/Compostela_2023_01.jpg.jpg": {
+    "mtime": 1798286146.7907991,
+    "seen": 1798287364.575863,
+    "ast_hash": "a687ba5b12165d8e98eec3a91f33b95e",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2023/10/Lod_2023_01-1024x770.jpg.jpg": {
+    "mtime": 1798286146.81148,
+    "seen": 1798287364.5758636,
+    "ast_hash": "dbed2e929f43d8369483750a9fd1edfe",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2023/11/1Prvni-1024x683.jpeg.jpg": {
+    "mtime": 1798286146.8313315,
+    "seen": 1798287364.5758646,
+    "ast_hash": "f1d7be7ec131e21099ea10fe88bca6ec",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2023/11/adventni-koncerty-2023-01-1-scaled-e1701203870444-1024x468.jpg.jpg": {
+    "mtime": 1798286146.8416831,
+    "seen": 1798287364.5758653,
+    "ast_hash": "768b4b674e3dbbe9cc50afb444e1cc83",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2023/12/Koncert_leden_2024.jpg.jpg": {
+    "mtime": 1798286146.846582,
+    "seen": 1798287364.5758665,
+    "ast_hash": "488dcabc5292bf8ed3cde55d80c60f4c",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2025/04/IMG_5100-1-1024x768.jpg.jpg": {
+    "mtime": 1798286146.866582,
+    "seen": 1798287364.5758672,
+    "ast_hash": "68e20a1ec28f1a3379c8889a24416ee3",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2025/04/IMG_8041-2-1.jpg.jpg": {
+    "mtime": 1798286146.8898766,
+    "seen": 1798287364.575868,
+    "ast_hash": "6e2aab08426594fd9c1d4ad4336393da",
+    "semantic_hash": ""
+  },
+  "static/media/nahled/2026/12/img-20260716-wa0009-eedc4b54.webp.jpg": {
+    "mtime": 1798286146.9728718,
+    "seen": 1798287364.5758688,
+    "ast_hash": "7e81e9c28a8098e8973a16c221697c10",
     "semantic_hash": ""
   },
   "package-lock.json": {
