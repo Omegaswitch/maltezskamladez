@@ -75,7 +75,7 @@ def load_news():
 PAGES, NEWS = load_pages(), load_news()
 
 # ---------------------------------------------------------------- published content (shared by the Order of Malta sites)
-# Staff publish through /pridat-aktualitu/ (api/news.js). A post marked draft, or dated in the future, is kept in
+# Staff publish through /sprava/ (static/sprava) (api/news.js). A post marked draft, or dated in the future, is kept in
 # the repository but not built until it is due; a post an admin pinned is shown as a notice on the home page and
 # the news listing; events live in content/events.json; a post with two or more photos is also in the gallery.
 ALL_NEWS = NEWS  # drafts and scheduled posts must reach no static file: the staff page lists them from the API (api/news.js)
@@ -199,13 +199,9 @@ def is_news(url):
     return url.startswith("/aktuality/") or bool(re.match(r"^/\d{4}/", url))
 
 
-
-
 def page_title(url):
     p = PAGES.get(url)
     return p["title"] if p else url
-
-
 
 
 def localized_nav(lang):
@@ -510,7 +506,7 @@ def layout(*, lang, url, title, body, description="", image=None, status=None, a
  <div class="f-red"><div class="wrap">
   <p>{esc(names['orderShort'])}: <a href="{SITE['gm'].get(lang, SITE['gm']['en'])['home']}">www.orderofmalta.int</a></p>
   <p>{esc(SITE['parent']['name'][lang])}: <a href="{SITE['parent']['url']}">{SITE['parent']['url'].split('//')[1].strip('/')}</a></p>
-  <p><a href="{localized('/ochrana-osobnich-udaju/', lang)}">{esc(t['privacy'])}</a> · <a href="{SITE['gdpr']['consent']}"{' hreflang="cs"' if lang != 'cs' else ''}>{esc(t['gdpr'])}</a> · <a href="{NEWS_EDITOR_URL}" rel="nofollow" lang="cs">Přihlášení redaktorů</a></p>
+  <p><a href="{localized('/ochrana-osobnich-udaju/', lang)}">{esc(t['privacy'])}</a> · <a href="{SITE['gdpr']['consent']}"{' hreflang="cs"' if lang != 'cs' else ''}>{esc(t['gdpr'])}</a> · <a href="/sprava/" rel="nofollow" lang="cs">Přihlášení redaktorů</a></p>
  </div></div>
 </footer>
 </body>
@@ -838,181 +834,6 @@ def render_simple(url, title, inner, lang="cs", status=None, description=""):
     return layout(lang=lang, url=url, title=title, body=body, status=status, description=description)
 
 
-NEWS_EDITOR_URL = "/pridat-aktualitu/"
-
-
-def render_news_editor():
-    """Staff page for publishing news and events (api/news.js); not linked, not indexed, behind a password."""
-    body = f"""
-<div class="wrap page page--simple ne" id="news-app">
- <header class="page-head"><h1 class="display" data-i18n="page.title">Přidat aktualitu</h1>
-  <div class="ne-lang" id="ne-lang" role="group" aria-label="Jazyk" data-i18n-aria="lang.label"></div>
-  <p class="lead-s" data-i18n-html="page.lead">Aktualita se po zveřejnění objeví na webu v sekci <a href="/aktuality/">Aktuality</a> asi za minutu.</p></header>
- <noscript><p class="ne-msg ne-msg--error">Formulář potřebuje zapnutý JavaScript.</p></noscript>
- <form id="ne-login" class="ne-card" hidden>
-  <h2 class="display-s" data-i18n="login.title">Přihlášení</h2>
-  <label class="ne-field"><span data-i18n="login.name">Jméno</span><input name="name" autocomplete="username" required></label>
-  <label class="ne-field"><span data-i18n="login.password">Heslo</span><input name="password" type="password" autocomplete="current-password" required></label>
-  <p class="ne-msg" id="ne-login-msg" role="alert" hidden></p>
-  <p><button class="btn" type="submit" data-i18n="login.submit">Přihlásit se</button></p>
-  <p id="ne-forgot-link" hidden><button type="button" class="link-btn" id="ne-forgot-open" data-i18n="login.forgot">Nemám heslo nebo jsem ho zapomněl(a)</button></p>
- </form>
- <form id="ne-code" class="ne-card" hidden>
-  <h2 class="display-s" data-i18n="code.title">Kód z e-mailu</h2>
-  <p data-i18n="code.text">Přihlašujete se na tomto zařízení nebo v tomto prohlížeči poprvé. Na váš e-mail jsme poslali šestimístný kód (platí 10 minut).</p>
-  <div class="ne-field"><span data-i18n="code.label">Kód</span>
-   <div class="otp" id="ne-otp"><div class="otp__slots"><span class="otp__pill" aria-hidden="true"><span class="otp__pill-in"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4 4L18.5 8" pathLength="1"/></svg><span data-i18n="code.ok">Ověřeno</span></span></span><input name="code" class="otp__input" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Kód, 6 číslic" data-i18n-aria="code.aria"></div>
-    <div class="otp__msg"><div><p class="otp__msg-text" id="ne-otp-msg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4.5M12 16h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg><span></span></p></div></div>
-    <p class="otp__resend"><span class="otp__q" data-i18n="code.q">Nepřišel vám kód?</span> <span class="otp__wait"><span data-i18n="code.in">Znovu poslat za</span>&nbsp;<span class="otp__time"></span></span><button type="button" class="otp__btn" id="ne-code-again" data-i18n="code.again">Poslat nový kód</button></p>
-    <span class="visually-hidden" aria-live="polite"></span></div></div>
-  <p class="ne-msg" id="ne-code-msg" role="alert" hidden></p>
-  <p><button class="btn" type="submit" data-i18n="code.verify">Ověřit</button></p>
- </form>
- <form id="ne-forgot" class="ne-card" hidden>
-  <h2 class="display-s" data-i18n="forgot.title">Nastavení hesla</h2>
-  <p data-i18n="forgot.text">Zadejte e-mail, který vám správce webu zapsal. Pošleme na něj odkaz, kterým si heslo nastavíte.</p>
-  <label class="ne-field"><span data-i18n="login.email">E-mail</span><input name="email" type="email" autocomplete="email" required></label>
-  <p class="ne-msg" id="ne-forgot-msg" role="alert" hidden></p>
-  <p><button class="btn" type="submit" data-i18n="forgot.send">Poslat odkaz</button> <button type="button" class="link-btn" id="ne-forgot-back" data-i18n="forgot.back">Zpět na přihlášení</button></p>
- </form>
- <form id="ne-reset" class="ne-card" hidden>
-  <h2 class="display-s" data-i18n="reset.title">Nové heslo</h2>
-  <label class="ne-field"><span data-i18n-html="pw.next">Nové heslo <small>(nejméně 10 znaků)</small></span><input name="next" type="password" autocomplete="new-password" minlength="10" required></label>
-  <label class="ne-field"><span data-i18n="pw.confirm">Nové heslo znovu</span><input name="confirm" type="password" autocomplete="new-password" minlength="10" required></label>
-  <p class="ne-msg" id="ne-reset-msg" role="alert" hidden></p>
-  <p><button class="btn" type="submit" data-i18n="reset.save">Uložit heslo</button></p>
- </form>
- <div id="ne-app" hidden>
- <div class="ne-bar"><p class="ne-who"><span data-i18n="who.in">Přihlášen(a):</span> <b id="ne-user"></b> · <button type="button" class="link-btn" id="ne-logout" data-i18n="who.out">Odhlásit</button></p>
- <a href="https://www.maltezskyrad.cz/sprava/" id="ne-sprava" class="btn ne-small ne-members-link" hidden><span data-i18n="who.members">Členská databáze</span> <span aria-hidden="true">→</span></a></div>
- <details id="ne-help" class="ne-help">
-  <summary data-i18n-html="help.summary">Jak přidat aktualitu <small>– krátký návod</small></summary>
-  <ol>
-   <li><h3 data-i18n="help.s1.t">Titulek, datum a kategorie</h3><p data-i18n-html="help.s1.p">Napište titulek, zkontrolujte datum a zaškrtněte kategorii. S budoucím datem se aktualita zveřejní sama až ten den. <b>Koncept</b> ji uloží, ale nezveřejní.</p>
-    <img src="/media/napoveda/1-zaklad.webp" width="1179" height="678" loading="lazy" alt="Formulář s titulkem, datem zveřejnění, kategoriemi a volbou Koncept" data-i18n-alt="help.s1.a"></li>
-   <li><h3 data-i18n="help.s2.t">Text a fotografie</h3><p data-i18n-html="help.s2.p">Text se skládá z oddílů. Tlačítky <b>＋ Text</b> a <b>＋ Fotografie</b> přidáte další oddíl, šipkami změníte pořadí. V liště nad textem je nadpis, tučné písmo, kurzíva, seznamy, citace a odkaz.</p>
-    <img src="/media/napoveda/2-text.webp" width="1179" height="636" loading="lazy" alt="Editor textu s lištou formátování a tlačítky pro přidání textu a fotografie" data-i18n-alt="help.s2.a"></li>
-   <li><h3 data-i18n="help.s3.t">Hlavní fotografie, přílohy a zveřejnění</h3><p data-i18n-html="help.s3.p">Můžete přidat hlavní fotografii a přílohy ke stažení (PDF, fotografie); zmenší se samy. Tlačítkem <b>Zveřejnit</b> aktualitu odešlete. Na webu se objeví asi za minutu.</p>
-    <img src="/media/napoveda/3-prilohy.webp" width="1179" height="752" loading="lazy" alt="Pole Perex, výběr hlavní fotografie, přílohy ke stažení a tlačítko Zveřejnit" data-i18n-alt="help.s3.a"></li>
-   <li><h3 data-i18n="help.s4.t">Úprava a smazání</h3><p data-i18n-html="help.s4.p">Na kartě <b>Upravit nebo smazat</b> najdete všechny aktuality. Upravit a smazat můžete své vlastní; správce všechny. Změna se na webu projeví asi za minutu.</p>
-    <img src="/media/napoveda/4-upravit.webp" width="1179" height="681" loading="lazy" alt="Seznam aktualit s hledáním a tlačítky Upravit a Smazat" data-i18n-alt="help.s4.a"></li>
-  </ol>
-  <p class="ne-hint" data-i18n-html="help.note">Rozepsaný text se průběžně ukládá v tomto prohlížeči, takže o něj nepřijdete, ani když stránku zavřete. Na kartě <b>Účet a uživatelé</b> si změníte heslo. Návod zavřete kliknutím na jeho nadpis; kdykoli ho tak znovu otevřete.</p>
- </details>
- <div class="ne-tabs" role="tablist" aria-label="Co chcete udělat" data-i18n-aria="tabs.label">
-  <button type="button" role="tab" id="ne-tab-new" aria-selected="true" aria-controls="ne-editor" data-i18n="tab.new">Nová aktualita</button>
-  <button type="button" role="tab" id="ne-tab-list" aria-selected="false" aria-controls="ne-manage" data-i18n="tab.list">Upravit nebo smazat</button>
-  <button type="button" role="tab" id="ne-tab-events" aria-selected="false" aria-controls="ne-events" hidden data-i18n="tab.events">Události</button>
-  <button type="button" role="tab" id="ne-tab-users" aria-selected="false" aria-controls="ne-users" hidden data-i18n="tab.users">Účet a uživatelé</button>
- </div>
- <section id="ne-manage" role="tabpanel" aria-labelledby="ne-tab-list" hidden>
-  <label class="ne-field"><span data-i18n="list.search">Hledat aktualitu</span><input id="ne-search" type="search" placeholder="Část titulku nebo rok…" data-i18n-ph="list.searchPh"></label>
-  <ul id="ne-list" class="ne-list"></ul>
-  <p class="ne-hint" data-i18n="list.hint">Nové a upravené aktuality se v seznamu objeví asi za minutu, až se web znovu sestaví. Koncepty a naplánované aktuality jsou označené; smazat lze jen vlastní aktuality (správce všechny).</p>
-  <p class="ne-msg" id="ne-list-msg" role="alert" hidden></p>
- </section>
- <section id="ne-users" role="tabpanel" aria-labelledby="ne-tab-users" hidden>
-  <form id="ne-pw-form" class="ne-card">
-   <h2 class="display-s" data-i18n="pwf.title">Změnit moje heslo</h2>
-   <label class="ne-field"><span data-i18n="pwf.current">Současné heslo</span><input name="current" type="password" autocomplete="current-password" required></label>
-   <label class="ne-field"><span data-i18n-html="pw.next">Nové heslo <small>(nejméně 10 znaků)</small></span><input name="next" type="password" autocomplete="new-password" minlength="10" required></label>
-  <label class="ne-field"><span data-i18n="pw.confirm">Nové heslo znovu</span><input name="confirm" type="password" autocomplete="new-password" minlength="10" required></label>
-   <p class="ne-msg" id="ne-pw-msg" role="alert" hidden></p>
-   <p><button class="btn" type="submit" data-i18n="pwf.submit">Změnit heslo</button></p>
-  </form>
-  <section id="ne-settings" class="ne-card">
-   <h2 class="display-s" data-i18n="set.title">Nastavení</h2>
-   <label class="ne-field"><span data-i18n="set.lang">Jazyk</span><select id="ne-set-lang"><option value="cs">Čeština</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option></select></label>
-   <p class="ne-hint" data-i18n="set.langNote">Jazyk Správy i e-mailů, které Vám web posílá (pozvánky, kódy, upozornění).</p>
-   <label class="ne-check"><input type="checkbox" id="ne-set-alerts" checked> <span data-i18n="set.alerts">Upozornit mě e-mailem na přihlášení z nové adresy</span></label>
-   <p class="ne-msg" id="ne-set-msg" role="status" hidden></p>
-  </section>
-  <section id="ne-sessions" class="ne-card">
-   <h2 class="display-s" data-i18n="ses.title">Přihlášená zařízení</h2>
-   <p class="ne-hint" data-i18n="ses.text">Zařízení, na kterých jste právě přihlášen(a). Neznámé zařízení odhlaste a změňte si heslo.</p>
-   <ul id="ne-ses-list" class="ne-ses"></ul>
-   <p class="ne-msg" id="ne-ses-msg" role="alert" hidden></p>
-   <p><button type="button" class="btn ne-small" id="ne-ses-others" data-i18n="ses.others">Odhlásit všechna ostatní zařízení</button></p>
-  </section>
-  <p id="ne-users-elsewhere" class="ne-card" hidden><span data-i18n="users.elsewhere">Uživatele hlavního webu a Správy přidáváte a jejich oprávnění měníte ve Správě → Přístupy.</span> <a href="https://www.maltezskyrad.cz/sprava/#/pristupy" data-i18n="users.elsewhereLink">Ve Správě → Přístupy</a></p>
-  <div id="ne-admin-users" hidden>
-   <form id="ne-user-form" class="ne-card">
-    <h2 class="display-s" data-i18n="uf.title">Přidat uživatele</h2>
-    <label class="ne-field"><span data-i18n="uf.name">Jméno a příjmení</span><input name="name" maxlength="100" required></label>
-    <label class="ne-field"><span data-i18n="login.email">E-mail</span><input name="email" type="email" autocomplete="off" required></label>
-    <label class="ne-field"><span data-i18n="uf.role">Role</span><select name="preset"><option value="cmmeditor" data-i18n="role.cmmeditor">Redaktor Mládeže – píše a upravuje své aktuality</option><option value="cmmowner" data-i18n="role.cmmowner">Hlavní správce Mládeže – všechny aktuality a správa uživatelů webu Mládeže</option><option value="custom" data-i18n="role.custom">Vlastní</option></select></label>
-    <fieldset class="ne-field"><legend data-i18n="uf.perms">Oprávnění</legend><div id="ne-uf-perms"></div></fieldset>
-    <label class="ne-field"><span data-i18n="uf.lang">Jazyk pozvánky a e-mailů</span><select name="lang"><option value="cs">Čeština</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option></select></label>
-    <p class="ne-msg" id="ne-user-msg" role="alert" hidden></p>
-    <p><button class="btn" type="submit" data-i18n="uf.add">Přidat</button></p>
-   </form>
-   <h2 class="display-s" data-i18n="uf.list">Uživatelé</h2>
-   <ul id="ne-user-list" class="ne-list"></ul>
-  </div>
- </section>
- <section id="ne-events" role="tabpanel" aria-labelledby="ne-tab-events" hidden>
-  <form id="ne-event-form" class="ne-card">
-   <h2 class="display-s" data-i18n="ev.title">Událost v kalendáři</h2>
-   <div class="ne-editing" id="ne-ev-editing" hidden><p><span data-i18n="ev.editing" data-i18n="ed.editing">Upravujete:</span> <b id="ne-ev-editing-title"></b></p><button type="button" class="link-btn" id="ne-ev-cancel" data-i18n="ev.cancel">Zrušit úpravy</button></div>
-   <label class="ne-field"><span data-i18n-html="ev.name">Název <i aria-hidden="true">*</i></span><input id="ne-ev-title" maxlength="200" required></label>
-   <div class="ne-row">
-    <label class="ne-field"><span data-i18n-html="ev.start">Začátek <i aria-hidden="true">*</i></span><input id="ne-ev-start" type="datetime-local" required></label>
-    <label class="ne-field"><span data-i18n-html="ev.end">Konec <small>(nepovinné)</small></span><input id="ne-ev-end" type="datetime-local"></label>
-    <label class="ne-check"><input id="ne-ev-allday" type="checkbox"> <span data-i18n="ev.allday">Celý den</span></label>
-   </div>
-   <label class="ne-field"><span data-i18n-html="ev.place">Místo <small>(nepovinné)</small></span><input id="ne-ev-place" maxlength="120"></label>
-   <label class="ne-field"><span data-i18n-html="ev.desc">Popis <small>(nepovinné; prázdný řádek odděluje odstavce)</small></span><textarea id="ne-ev-desc" rows="4"></textarea></label>
-   <div class="ne-submit"><button class="btn" type="submit" id="ne-ev-save" data-i18n="ev.add">Přidat událost</button></div>
-  </form>
-  <h2 class="display-s" data-i18n="ev.list">Události</h2>
-  <ul id="ne-event-list" class="ne-list"></ul>
-  <p class="ne-msg" id="ne-event-msg" role="alert" hidden></p>
- </section>
- <form id="ne-editor" role="tabpanel" aria-labelledby="ne-tab-new">
-  <div class="ne-editing" id="ne-editing" hidden><p><span data-i18n="ev.editing" data-i18n="ed.editing">Upravujete:</span> <a id="ne-editing-link"></a></p><button type="button" class="link-btn" id="ne-cancel" data-i18n="ev.cancel">Zrušit úpravy</button></div>
-  <p class="ne-msg ne-msg--error" id="ne-readonly" hidden data-i18n="ed.readonly">Tuto aktualitu napsal někdo jiný; upravit nebo smazat ji může jen autor nebo správce webu.</p>
-  <p class="ne-msg" id="ne-draft" hidden></p>
-  <label class="ne-field"><span data-i18n-html="ed.title">Titulek <i aria-hidden="true">*</i></span><input id="ne-title" maxlength="200" required></label>
-  <div class="ne-row">
-   <label class="ne-field"><span data-i18n="ed.date">Datum a čas zveřejnění</span><input id="ne-date" type="datetime-local" required><small id="ne-date-hint"></small></label>
-   <fieldset class="ne-field"><legend data-i18n="ed.cats">Kategorie</legend><div id="ne-cats" class="ne-cats"></div></fieldset>
-  </div>
-  <div class="ne-row ne-flags">
-   <label class="ne-check"><input id="ne-draft-flag" type="checkbox"> <span data-i18n-html="ed.draft">Koncept <small>(uložit, ale zatím nezveřejnit)</small></span></label>
-   <label class="ne-check" id="ne-pin-field" hidden><input id="ne-pin" type="checkbox"> <span data-i18n-html="ed.pin">Připnout na úvodní stránku <small>(důležité oznámení)</small></span></label>
-  </div>
-  <div class="ne-field"><span id="ne-text-label" data-i18n-html="ed.text">Text <i aria-hidden="true">*</i></span>
-   <div id="ne-text" class="ne-blocks" role="group" aria-labelledby="ne-text-label"></div>
-   <div id="ne-locked" class="ne-locked" hidden><p class="ne-msg ne-msg--error" data-i18n="ed.locked">Text této starší aktuality obsahuje prvky, které editor neumí (například fotografie s popiskem nebo tabulku). Text proto zůstane beze změny; upravit můžete titulek, datum, kategorie, perex, fotografii a přílohy.</p><div class="prose" id="ne-locked-text"></div></div>
-   <p class="ne-hint" id="ne-text-hint" data-i18n="ed.hint">Text skládejte z oddílů (text, fotografie); pořadí měňte šipkami nebo přetažením. V textu nadpis a podnadpis, tučné písmo, kurzíva, seznamy, citace a odkazy. Dvě a více fotografií za sebou tvoří mřížku a aktualita se objeví i ve fotogalerii. Písmo a barvy jsou dané vzhledem webu.</p>
-   <p class="ne-msg" id="ne-inline-msg" hidden></p></div>
-  <label class="ne-field"><span data-i18n-html="ed.excerpt">Perex <small>(nepovinné – krátké shrnutí v přehledu aktualit; jinak se vezme začátek textu)</small></span><textarea id="ne-excerpt" rows="2" maxlength="300"></textarea></label>
-  <div class="ne-field"><span data-i18n-html="ed.photo">Hlavní fotografie <small>(nepovinné – zobrazí se nad textem; zmenší se před odesláním)</small></span>
-   <label class="btn btn--ghost ne-pick"><span data-i18n="ed.pickPhoto">Vybrat fotografii</span><input id="ne-photo" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden"></label>
-   <ul id="ne-photo-box" class="ne-files ne-photo"></ul></div>
-  <div class="ne-field"><span data-i18n-html="ed.attach">Přílohy ke stažení <small>(PDF nebo fotografie, nejvýše 3 MB na soubor; fotografie i větší PDF se před odesláním zmenší přímo v prohlížeči)</small></span>
-   <div class="ne-drop" id="ne-drop"><p data-i18n="ed.drop">Přetáhněte soubory sem, nebo</p>
-    <label class="btn btn--ghost ne-pick"><span data-i18n="ed.pickFiles">vyberte soubory</span><input id="ne-files" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" class="visually-hidden"></label></div>
-   <ul id="ne-file-list" class="ne-files"></ul>
-   <p class="ne-hint" data-i18n-html="ed.gs">PDF zmenšuje Ghostscript (licence AGPL) spuštěný v tomto prohlížeči; soubor nikam jinam neodchází. <a href="/js/vendor/ghostscript-1.1.0/SOURCE.txt">Zdroj a licence</a>.</p></div>
-  <div class="ne-submit"><button class="btn" type="submit" id="ne-publish">Zveřejnit</button>
-   <p class="ne-msg" id="ne-msg" role="alert" hidden></p></div>
- </form>
- </div>
- <div id="ne-done" class="ne-card" hidden role="status">
-  <h2 class="display-s" id="ne-done-title">Zveřejněno</h2>
-  <p id="ne-done-text">Změna bude na webu asi za minutu: <a id="ne-done-link"></a></p>
-  <p><button class="btn" type="button" id="ne-again" data-i18n="done.back">Zpět na aktuality</button></p>
- </div>
-</div>
-<link rel="stylesheet" href="/js/vendor/quill-2.0.3/quill.snow.css">
-<script src="/js/vendor/quill-2.0.3/quill.js"></script>
-<script src="/js/smooth-select.js?v={ASSET_VERSION}"></script>
-<script src="/js/news-editor.js?v={ASSET_VERSION}"></script>"""
-    h = layout(lang="cs", url=NEWS_EDITOR_URL, title="Přidat aktualitu", body=body, description="Přidání aktuality na web České maltézské mládeže.")
-    return h.replace("<head>\n", '<head>\n<meta name="robots" content="noindex, nofollow">\n', 1) if PRODUCTION else h
-
-
 def write(url, html_text):
     path = DIST / url.lstrip("/") / "index.html" if url.endswith("/") else DIST / url.lstrip("/")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1064,7 +885,6 @@ def build():
             write(f"/aktuality/{c}/", render_news_index(items, active=c, url=f"/aktuality/{c}/"))
     for y in sorted({n["date"][:4] for n in NEWS}):
         write(f"/aktuality/{y}/", render_news_index([n for n in NEWS if n["date"].startswith(y)], year=y, url=f"/aktuality/{y}/"))
-    write(NEWS_EDITOR_URL, render_news_editor())
     write("/ochrana-osobnich-udaju/", render_simple("/ochrana-osobnich-udaju/", "Ochrana osobních údajů", privacy_html(), status="approval",
                                                     description="Jak web České maltézské mládeže zachází s osobními údaji: bez cookies a bez sledování návštěvníků."))
     write("/404.html", render_simple("/404.html", I18N["cs"]["notFound"],
@@ -1073,7 +893,7 @@ def build():
         [e["url"] for entries in TR.values() for e in entries.values()]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
                                       "".join(f"<url><loc>{SITE['baseUrl']}{u}</loc></url>" for u in urls) + "</urlset>", encoding="utf-8")
-    (DIST / "robots.txt").write_text(("User-agent: *\nAllow: /\nDisallow: /pridat-aktualitu/\nDisallow: /api/\n\nSitemap: " + SITE["baseUrl"] + "/sitemap.xml\n") if PRODUCTION
+    (DIST / "robots.txt").write_text(("User-agent: *\nAllow: /\nDisallow: /pridat-aktualitu/\nDisallow: /sprava/\nDisallow: /api/\n\nSitemap: " + SITE["baseUrl"] + "/sitemap.xml\n") if PRODUCTION
                                      else "User-agent: *\nDisallow: /\n", encoding="utf-8")
     (DIST / "feed.xml").write_text(rss(), encoding="utf-8")
     (DIST / "_headers").write_text(HEADERS + ("" if PRODUCTION else "/*\n  X-Robots-Tag: noindex, nofollow\n"), encoding="utf-8")

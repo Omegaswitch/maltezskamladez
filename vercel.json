@@ -118,20 +118,34 @@
       ]
     },
     {
-      "source": "/pridat-aktualitu/(.*)",
+      "source": "/sprava/((?!assets/).*)",
       "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        },
         {
           "key": "Cache-Control",
           "value": "no-store"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/sprava/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     }
   ],
   "redirects": [
+    {
+      "source": "/pridat-aktualitu/",
+      "destination": "/sprava/?aktuality=1",
+      "permanent": false
+    },
     {
       "source": "/home/",
       "destination": "/",
@@ -174,6 +188,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/sprava/assets/(.*)",
+      "destination": "/api/gone"
+    },
     {
       "source": "/api/auth/(.+)",
       "destination": "/api/auth?__p=$1"
