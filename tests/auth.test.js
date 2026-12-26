@@ -124,3 +124,18 @@ t("both sites, one account: a reset started on one and finished on the other, tr
     await gone(p, x, i);
   }
 }, !!MAIN && "main");
+
+t("a session ended by the server: the first sign-in after it works at once, on a known device and on a new one", async () => {
+  const p = await person("Vypršel Večer"), known = new Browser(), other = new Browser();
+  await known.signIn(CMM, p.email); await other.signIn(CMM, p.email);
+  for (const how of [`delete from "session" where "userId" = $1`, `update "session" set "expiresAt" = now() - interval '1 minute' where "userId" = $1`]) {
+    if (!known.signedIn(CMM)) await known.signIn(CMM, p.email);
+    await q(how, [p.id]); assert.ok(known.signedIn(CMM), "the browser still holds the old cookie");
+    assert.strictEqual(await known.signIn(CMM, p.email), false, "a known device needs no code"); assert.ok(known.signedIn(CMM), "the new cookie was deleted again"); assert.strictEqual((await known.go(CMM, "my-settings")).status, 200);
+    await q(how, [p.id]); for (const k of [...other.jar(CMM).keys()]) if (/trust_device/.test(k)) other.jar(CMM).delete(k);
+    assert.strictEqual(await other.signIn(CMM, p.email), true, "a new device still needs the code"); assert.strictEqual((await other.go(CMM, "my-settings")).status, 200);
+    // a wrong password with an old cookie opens nothing
+    await q(how, [p.id]); assert.strictEqual((await known.go(CMM, "sign-in/email", { email: p.email, password: "Spatne-heslo-9" })).status, 401); assert.strictEqual((await known.go(CMM, "my-settings")).status, 401);
+  }
+  await gone(p);
+});

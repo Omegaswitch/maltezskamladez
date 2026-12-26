@@ -30,7 +30,9 @@ export function authHooks(pool) {
       if (!PATHS.has(ctx.path) || ctx.path === "/sign-out") return;
       const b = ctx.body || {}, bad = isAPIError(ctx.context.returned), target = stash.get(key(ctx));
       stash.delete(key(ctx));
-      const me = who((await getSessionFromCtx(ctx).catch(() => null))?.user), t = target ? who(target) : String(b.userId || "").slice(0, 40);
+      // who is signed in: only where that matters. Asking after a sign-in reads the cookie the browser came with, and for a session that is over
+      // Better Auth then adds "delete the cookie" behind the new one: the sign-in worked and the person was signed out at once
+      const me = /^\/(change-password|revoke-|admin\/)/.test(ctx.path) ? who((await getSessionFromCtx(ctx).catch(() => null))?.user) : "", t = target ? who(target) : String(b.userId || "").slice(0, 40);
       switch (ctx.path) {
         case "/sign-in/email": {
           if (!bad) { const u = ctx.context.newSession?.user; if (u) await put(who(u), "sign-in"); break; }  // with a code required, the sign-in is logged when it is verified
