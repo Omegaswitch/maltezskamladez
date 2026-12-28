@@ -10,7 +10,12 @@
     getComputedStyle(root).color;  // all colours change in one frame, without the fading of single parts
     requestAnimationFrame(function () { requestAnimationFrame(function () { root.removeAttribute("data-switching"); }); });
   }
-  function tell() { apply(); dispatchEvent(new Event("themechange")); }
+  // seen by somebody: the old look fades into the new one as one picture (styles.css, ::view-transition), instead of in one hard step
+  function tell() {
+    var change = function () { apply(); dispatchEvent(new Event("themechange")); }, next = now === "device" ? (mq.matches ? "dark" : "light") : now;
+    if (!document.startViewTransition || document.hidden || root.dataset.theme === next || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+    document.startViewTransition(change).finished.catch(function () {});
+  }
   now = read(); apply();
   window.spravaTheme = { get: function () { return now; }, set: function (v) { now = v; try { v === "device" ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, v); } catch (e) { /* storage unavailable */ } tell(); } };
   mq.addEventListener("change", function () { if (now === "device") tell(); });  // follows the device at once, and never becomes a choice
