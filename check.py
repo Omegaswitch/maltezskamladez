@@ -72,7 +72,7 @@ def main():
     import build  # the list of media that must not be deployed comes from the build's own reading of content/
     import_wp._self_test()
 
-    sources, errors, pages = redirect_sources(), [], 0
+    sources, errors, notes, pages = redirect_sources(), [], [], 0
     leaked = [m for m in build.withheld_media() if (DIST / m.lstrip("/")).exists()]
     for m in leaked:  # photographs awaiting consent, and media of drafts and withdrawn posts, stay out of dist/
         errors.append(f"{m}: withheld media (consent pending, draft or withdrawn post) is in dist/")
@@ -109,8 +109,8 @@ def main():
         visible = re.sub(r"<[^>]+>", " ", body)
         if ACRONYM.search(visible):
             errors.append(f"{rel}: forbidden acronym SMOM")
-        if ENTITY_ACRONYM.search(visible):
-            errors.append(f"{rel}: entity acronym ČMM")
+        if ENTITY_ACRONYM.search(visible):  # in a post its author decides: said here, but the check goes on
+            (notes if re.match(r"/?20\d\d/", str(rel)) else errors).append(f"{rel}: entity acronym ČMM")
 
     headers = (DIST / "_headers").read_text(encoding="utf-8") if (DIST / "_headers").exists() else ""
     widget = any("<addcal-calendar" in f.read_text(encoding="utf-8") for f in DIST.rglob("*.html"))
@@ -123,6 +123,8 @@ def main():
         if conf.get("trailingSlash") and not c["path"].endswith("/"):
             errors.append(f"vercel.json: cron {c['path']} needs a trailing slash")
 
+    for n in notes:
+        print("note", n)
     for e in errors:
         print("FAIL", e)
     print(f"checked {pages} pages: {len(errors)} problems")
