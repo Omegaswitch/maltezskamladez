@@ -1,6 +1,7 @@
 name: build
 on:
   push:
+    branches: [claude/loving-feynman-0uxif3]  # a proposal is checked once, as a pull request
   pull_request:
 permissions:
   contents: read

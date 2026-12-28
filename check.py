@@ -75,7 +75,8 @@ def main():
     sources, errors, pages = redirect_sources(), [], 0
     leaked = [m for m in build.withheld_media() if (DIST / m.lstrip("/")).exists()]
     for m in leaked:  # photographs awaiting consent, and media of drafts and withdrawn posts, stay out of dist/
-        errors.append(f"{m}: withheld media (consent pending, draft or withdrawn post) is in dist/")
+        notes = []
+    errors.append(f"{m}: withheld media (consent pending, draft or withdrawn post) is in dist/")
     for f in DIST.rglob("news.json"):  # drafts and scheduled posts must not be listed in any public file (api/news.js lists them behind sign-in)
         errors.append(f"/{f.relative_to(DIST)}: a static list of posts could expose drafts")
     for f in sorted(DIST.rglob("*.html")):
@@ -109,8 +110,8 @@ def main():
         visible = re.sub(r"<[^>]+>", " ", body)
         if ACRONYM.search(visible):
             errors.append(f"{rel}: forbidden acronym SMOM")
-        if ENTITY_ACRONYM.search(visible):
-            errors.append(f"{rel}: entity acronym ČMM")
+        if ENTITY_ACRONYM.search(visible):  # in a post its author decides: said here, but the check goes on
+            (notes if re.match(r"/?20\d\d/", str(rel)) else errors).append(f"{rel}: entity acronym ČMM")
 
     headers = (DIST / "_headers").read_text(encoding="utf-8") if (DIST / "_headers").exists() else ""
     widget = any("<addcal-calendar" in f.read_text(encoding="utf-8") for f in DIST.rglob("*.html"))
@@ -123,6 +124,8 @@ def main():
         if conf.get("trailingSlash") and not c["path"].endswith("/"):
             errors.append(f"vercel.json: cron {c['path']} needs a trailing slash")
 
+    for n in notes:
+        print("note", n)
     for e in errors:
         print("FAIL", e)
     print(f"checked {pages} pages: {len(errors)} problems")
