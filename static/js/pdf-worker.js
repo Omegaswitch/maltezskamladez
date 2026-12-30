@@ -6,7 +6,8 @@ onmessage = async (e) => {
   try {
     const gs = await load({ print() {}, printErr() {} });
     gs.FS.writeFile("in.pdf", new Uint8Array(e.data));
-    gs.callMain(["-sDEVICE=pdfwrite", "-dPDFSETTINGS=/ebook", "-dCompatibilityLevel=1.5", "-dNOPAUSE", "-dQUIET", "-dBATCH", "-sOutputFile=out.pdf", "in.pdf"]);
+    // a locked or damaged file would come out as one empty page and "success": stop at the first error, and the original is sent as it is
+    if (gs.callMain(["-sDEVICE=pdfwrite", "-dPDFSETTINGS=/ebook", "-dCompatibilityLevel=1.5", "-dNOPAUSE", "-dQUIET", "-dBATCH", "-dPDFSTOPONERROR", "-sOutputFile=out.pdf", "in.pdf"])) throw 0;
     const out = gs.FS.readFile("out.pdf");
     postMessage(out, [out.buffer]);
   } catch (err) {
