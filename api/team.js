@@ -133,6 +133,8 @@ module.exports = async (req, res) => {
     // the person as they would be: still on a list of this manager and within their boxes
     if (next.length && P.scopeOf(next, target.sites) !== "cmm") return json(res, 403, { error: "elsewhere" });
     if (next.length && !P.mayManage(me.perms, next, target.sites)) return json(res, 403, { error: "forbidden" });
+    // saved from a page loaded before somebody else changed this person: nothing is put back silently
+    if (action === "set" && Array.isArray(body.was) && [...body.was].sort().join() !== [...target.perms].sort().join()) return json(res, 409, { error: "changed" });
     const last = lastHolder(all, target, next);
     if (last) return json(res, 409, { error: "last", perm: last });
     await save(pool, ctx, actorOf(me), target, next);
