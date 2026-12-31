@@ -49,14 +49,14 @@ async function everyone(pool) {
       coalesce(s.sites, 'main') as sites, p.perms,
       not exists (select 1 from "account" a where a."userId" = u.id and a."providerId" = 'credential' and a.password is not null) as pending
     from "user" u left join user_sites s on s.user_id = u.id left join user_perms p on p.user_id = u.id order by lower(u.name)`);
-  return rows.map((u) => ({ ...u, perms: u.banned ? [] : u.role === "owner" ? [...P.ALL] : u.perms ? P.normalize(u.perms) : P.fromLegacy(u.role, u.sites) }));
+  return rows.map((u) => ({ ...u, perms: u.banned ? [] : P.effective(u.role, u.perms, u.sites), unknown: !!u.perms && !u.perms.every((p) => P.ALL.includes(p)) }));  // unknown: a box newer than this site
 }
 
 // refuses a change that would leave nobody with access.main / access.cmm, or no Hlavní správce
 function lastHolder(all, target, next) {
   const others = all.filter((u) => u.id !== target.id && !u.banned);
   for (const p of MANAGE) if (P.has(target.perms, p) && !P.has(next, p) && !others.some((u) => P.has(u.perms, p))) return p;
-  if (target.role === "owner" && !P.same(next, P.ALL) && !others.some((u) => u.role === "owner")) return "owner";
+  if (target.role === "owner" && !P.subset(P.CHIEF, next) && !others.some((u) => u.role === "owner")) return "owner";
   return null;
 }
 
@@ -70,7 +70,7 @@ async function save(pool, ctx, actor, target, perms) {
 
 const actorOf = (user) => String(user.email || user.name || user.id).slice(0, 200);
 const audit = (pool, user, action, detail) => pool.query("insert into audit_log (actor, action, detail) values ($1, $2, $3)", [actorOf(user), action, String(detail).slice(0, 500)]).catch(() => {});
-const out = (me, u) => ({ id: u.id, name: u.name, email: u.email, lang: u.lang, perms: u.perms, preset: P.presetOf(u.perms), pending: u.pending, removed: u.banned,
+const out = (me, u) => ({ id: u.id, name: u.name, email: u.email, lang: u.lang, perms: u.perms, pending: u.pending, removed: u.banned,
   scope: P.scopeOf(u.perms, u.sites), self: u.id === me.id, editable: P.mayManage(me.perms, u.perms, u.sites) });
 // the main site's address for links in invitations sent from it (a preview or another host keeps its own)
 const mainOrigin = (req) => (/^cmm\./.test(String(req.headers.host || "")) ? undefined : `https://${req.headers.host}`);
@@ -93,7 +93,7 @@ module.exports = async (req, res) => {
     await P.tableReady(pool);
     if (!P.has(me.perms, "access.cmm")) return json(res, 403, { error: "forbidden" });
     const all = await everyone(pool);
-    const inScope = (u) => P.scopeOf(u.perms, u.sites) === "cmm" && u.role !== "owner";
+    const inScope = (u) => P.scopeOf(u.perms, u.sites) === "cmm" && u.role !== "owner" && !u.unknown;  // saving here must not lose a box this site does not know
 
     if (action === "users") return json(res, 200, { me: { id: me.id, perms: me.perms }, users: all.filter(inScope).map((u) => out(me, u)) });
 
@@ -133,6 +133,8 @@ module.exports = async (req, res) => {
     // the person as they would be: still on a list of this manager and within their boxes
     if (next.length && P.scopeOf(next, target.sites) !== "cmm") return json(res, 403, { error: "elsewhere" });
     if (next.length && !P.mayManage(me.perms, next, target.sites)) return json(res, 403, { error: "forbidden" });
+    // saved from a page loaded before somebody else changed this person: nothing is put back silently
+    if (action === "set" && Array.isArray(body.was) && [...body.was].sort().join() !== [...target.perms].sort().join()) return json(res, 409, { error: "changed" });
     const last = lastHolder(all, target, next);
     if (last) return json(res, 409, { error: "last", perm: last });
     await save(pool, ctx, actorOf(me), target, next);

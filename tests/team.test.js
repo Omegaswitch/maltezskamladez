@@ -22,16 +22,17 @@ test("only people and boxes of Mládež; everybody else is sent to Správa", asy
     await pool.query(`insert into "user" (id, name, email, role, banned) values ($1, $2, $3, $4, $5)`, ["cmmt-" + id, id, `${id}@team.cmm.example`, role, banned]);
     await pool.query("insert into user_perms (user_id, perms) values ($1, $2)", ["cmmt-" + id, banned ? [] : perms]); await pool.query("insert into user_sites (user_id, sites) values ($1, $2) on conflict (user_id) do update set sites = excluded.sites", ["cmmt-" + id, sites]);
   };
-  await add("boss", P.ALL); await add("sef", P.CMM); await add("autor", ["news.cmm"]); await add("oba", ["news.main", "news.cmm"]); await add("clenove", ["members.basic"]); await add("byvaly", ["members.full", "mail"], { banned: true }); await add("byvalycmm", ["news.cmm"], { banned: true });
+  await add("boss", P.ALL); await add("sef", P.CMM); await add("autor", ["news.cmm"]); await add("oba", ["news.main", "news.cmm"]); await add("clenove", ["members.basic"]); await add("ctenar", ["news.cmm", "mail.see"]); await add("export", ["news.cmm", "office"]); await add("zitra", ["news.cmm", "something.new"]); await add("byvaly", ["members.full", "mail"], { banned: true }); await add("byvalycmm", ["news.cmm"], { banned: true });
   const state = async () => (await pool.query(`select u.id, u.role, u.banned, p.perms, s.sites from "user" u left join user_perms p on p.user_id = u.id left join user_sites s on s.user_id = u.id where u.id <> 'cmmt-autor' order by u.id`)).rows, before = await state();
   // even the chief administrator, with or without the scope in the address
   for (const who of [["boss", P.ALL], ["sef", P.CMM]]) for (const query of ["&scope=cmm", "", "&scope=main"]) {
     me = { id: "cmmt-" + who[0], name: who[0], email: `${who[0]}@team.cmm.example`, role: who[0] === "boss" ? "owner" : "editor", perms: who[1] };
-    assert.deepStrictEqual((await call("users", null, query)).users.map((u) => u.name).filter((x) => ["boss", "sef", "autor", "oba", "clenove", "byvaly", "byvalycmm"].includes(x)).sort(), ["autor", "byvalycmm", "sef"]);
-    for (const id of ["boss", "oba", "clenove", "byvaly"]) for (const [action, body] of [["set", { perms: ["news.cmm"] }], ["set", { perms: P.ALL }], ["remove", {}], ["resend", {}]]) {
+    assert.deepStrictEqual((await call("users", null, query)).users.map((u) => u.name).filter((x) => ["boss", "sef", "autor", "oba", "clenove", "ctenar", "export", "zitra", "byvaly", "byvalycmm"].includes(x)).sort(), ["autor", "byvalycmm", "sef"]);
+    // ctenar, export: a box for looking on the main site; zitra: a box this site does not know yet. A save here would lose them
+    for (const id of ["boss", "oba", "clenove", "ctenar", "export", "zitra", "byvaly"]) for (const [action, body] of [["set", { perms: ["news.cmm"] }], ["set", { perms: P.ALL }], ["remove", {}], ["resend", {}]]) {
       const r = await call(action, { userId: "cmmt-" + id, ...body }, query); assert.deepStrictEqual([r.status, r.error], [403, "elsewhere"], `${who[0]} ${action} ${id} ${query}`);
     }
-    for (const perms of [P.ALL, ["news.cmm", "news.main"], ["access.main"], ["members.basic"]]) {
+    for (const perms of [P.ALL, ["news.cmm", "news.main"], ["access.main"], ["members.basic"], ["news.cmm", "files.see"]]) {
       const r = await call("set", { userId: "cmmt-autor", perms }, query); assert.deepStrictEqual([r.status, r.error], [403, "elsewhere"], perms.join());
       const i = await call("invite", { name: "Nový", email: "novy@team.cmm.example", perms }, query); assert.deepStrictEqual([i.status, i.error], [403, "elsewhere"]);
     }

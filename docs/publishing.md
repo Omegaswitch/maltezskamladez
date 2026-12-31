@@ -27,7 +27,7 @@ The editor shows a person only what their role allows; the API checks the role a
 - **Sign-in:** e-mail and password. On a new device or browser a six-digit code arrives by e-mail; that browser is then trusted for 30 days. Admins and owners must sign in this way before they may publish.
 - **Passwords:** at least 10 characters with a lowercase and a capital letter, a digit and a symbol; checked live in the form and again on the server. Forgotten password: the link under the sign-in form.
 - **Safety:** a sign-in from a new address e-mails the person (with a map and a "that wasn't me" button); everyone sees their signed-in devices and can sign them out, and can change language and that alert under *Nastavení*.
-- **People:** people of Mládež are invited and managed here under Nastavení → Přístupy by whoever has that box, everybody else in the main site's /sprava/ → Přístupy. "Aktuality: Maltézská mládež" (or "Oba weby") lets someone publish here; others are sent to their own editor. Invitations for Mládež carry its own letterhead.
+- **People:** people of Mládež are invited and managed here under Nastavení → Přístupy by whoever has that box, everybody else in the main site's /sprava/ → Přístupy. The box "Psát aktuality na web Mládeže" lets someone publish here; others are sent to their own editor. Whoever holds any box of the main site as well, one this site does not know included, is changed only there. Invitations for Mládež carry its own letterhead.
 
 **First set-up** is done: the Mládež project in Vercel is connected to the main site's database (Storage), with `RESEND_API_KEY`, `GITHUB_TOKEN` and `BETTER_AUTH_URL=https://cmm.orderofmalta.cz`.
 
