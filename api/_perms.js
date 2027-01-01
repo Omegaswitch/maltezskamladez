@@ -5,7 +5,7 @@
 const SITES = require("./_sites.js");
 
 const ALL = ["news.main", "news.cmm", "news.all", "members.basic", "members.full", "members.edit", "members.export", "members.import",
-  "mail.see", "mail", "files.see", "files", "pmm", "questionnaires.see", "questionnaires", "gdpr.see", "gdpr", "candidates.see", "candidates", "activity", "office", "access.main", "access.cmm", "top"];
+  "mail.see", "mail", "files.see", "files", "pmm", "questionnaires.see", "questionnaires", "gdpr.see", "gdpr", "candidates.see", "candidates", "activity", "office", "access.main", "access.cmm", "extra", "top"];
 // a box brings the ones it cannot be without, so a row saved before a lower box existed means what it always did
 const BRINGS = { "members.edit": ["members.full"], "members.full": ["members.basic"], "members.import": ["members.export"], mail: ["mail.see"], files: ["files.see"],
   questionnaires: ["questionnaires.see"], gdpr: ["gdpr.see"], candidates: ["candidates.see"], "access.main": ["office"] };
@@ -13,11 +13,14 @@ const BRINGS = { "members.edit": ["members.full"], "members.full": ["members.bas
 const ONLY_WITH = { "members.export": ["members.full"], "members.import": ["members.edit"], "news.all": ["news.main", "news.cmm"] };
 // top: the box of the Owner. Only it opens Možní kandidáti, candidates not invited yet, and what api/_letters.js keeps. The account role "owner" does not bring it
 // (CHIEF, a Hlavní správce, is everything else): it is there only when it is in the person's own row, and only a holder can give it or see that it exists.
-const CHIEF = ALL.filter((p) => p !== "top");
+// extra: the part of the app behind me.extra (api/_letters.js admit). An Owner has it; only an Owner can give it to somebody else, sees that it exists,
+// or manages a person who holds it. Its words stay in that part's own chunk.
+const CHIEF = ALL.filter((p) => p !== "top" && p !== "extra");
 // a manager with access.cmm only handles people whose boxes are all in here (Mládež news)
 const CMM = ["news.cmm", "news.all", "access.cmm"];
 // boxes that open the back office (/sprava/); members.full and members.edit imply members.basic
 const SPRAVA = ["members.basic", "mail.see", "files.see", "pmm", "questionnaires.see", "gdpr.see", "candidates.see", "activity", "office"];
+ONLY_WITH.extra = SPRAVA;  // it sits inside the back office
 // the sets of the old roles, for people without a row (fromLegacy); no screen shows them
 // gdpr (the forms from the website: health and personal data) and candidates (church records of new candidates) are only in owner
 const PRESETS = {
@@ -37,6 +40,7 @@ function normalize(list) {
   for (const p of s) for (const x of BRINGS[p] || []) s.add(x);  // a Set also walks what is added on the way
   for (const [p, w] of Object.entries(ONLY_WITH)) if (!w.some((x) => s.has(x))) s.delete(p);
   if (!CHIEF.every((p) => s.has(p))) s.delete("top");  // Owner is everything, never a part
+  if (s.has("top")) s.add("extra");
   return ALL.filter((p) => s.has(p));
 }
 const has = (perms, p) => Array.isArray(perms) && perms.includes(p);
@@ -69,7 +73,7 @@ function legacyOf(perms) {
 // Used both for the person as they are and as they would be after a change.
 const mayManage = (m, perms, sites) => {
   const scope = scopeOf(perms, sites);
-  return has(m, scope === "cmm" ? "access.cmm" : "access.main") && subset(perms, m);
+  return has(m, scope === "cmm" ? "access.cmm" : "access.main") && subset(perms, m) && (!has(perms, "extra") || has(m, "top"));
 };
 // where the invitation link lands: the back office of the main site, or that of Mládež
 const landing = (perms, mainOrigin = "https://www.maltezskyrad.cz") => (sprava(perms) || has(perms, "news.main") ? mainOrigin + "/sprava/" : SITES.SITES.cmm.editor);
@@ -79,9 +83,9 @@ let ready = null;
 const tableReady = (pool) => (ready ||= Promise.all([pool.query(TABLE), pool.query(SITES.TABLE)]).catch((e) => { ready = null; throw e; }));
 
 // the boxes of a signed-in person ({ id, role }): for the account role "owner" all of CHIEF, and top when their row has it; else their row, else their old role
-const effective = (role, row, sites) => (role === "owner" ? (has(row, "top") ? [...ALL] : [...CHIEF]) : row ? normalize(row) : fromLegacy(role, sites));
+const effective = (role, row, sites) => (role === "owner" ? (has(row, "top") ? [...ALL] : normalize([...CHIEF, ...(has(row, "extra") ? ["extra"] : [])])) : row ? normalize(row) : fromLegacy(role, sites));
 /** What one manager may read of another person's boxes: nobody but a holder learns of top. */
-const known = (perms) => perms.filter((p) => p !== "top");  // also in the activity log, which more people read
+const known = (perms) => perms.filter((p) => p !== "top" && p !== "extra");  // also in the activity log, which more people read
 const seenBy = (mine, perms) => (has(mine, "top") ? perms : known(perms));
 async function permsOf(pool, user) {
   let row;
